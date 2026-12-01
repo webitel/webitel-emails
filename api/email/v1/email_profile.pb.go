@@ -408,7 +408,7 @@ type ListEmailProfilesRequest struct {
 	// Example: `sort=-updated_at,+name`
 	Sort string `protobuf:"bytes,4,opt,name=sort,proto3" json:"sort,omitempty"`
 	// Top-level fields of EmailProfile to return (`imap`, `auth`). Empty returns
-	// all fields; unknown names are ignored.
+	// all fields; an unknown name returns INVALID_ARGUMENT.
 	Fields        []string `protobuf:"bytes,5,rep,name=fields,proto3" json:"fields,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -540,7 +540,7 @@ type GetEmailProfileRequest struct {
 	// Profile id.
 	Id int64 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	// Top-level fields of EmailProfile to return (`imap`, `auth`). Empty returns
-	// all fields; unknown names are ignored.
+	// all fields; an unknown name returns INVALID_ARGUMENT.
 	Fields        []string `protobuf:"bytes,2,rep,name=fields,proto3" json:"fields,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
