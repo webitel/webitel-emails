@@ -171,7 +171,7 @@ func startIMAPSession(imap *client.Client, connection IMAPConnection, tlsConfig 
 			return ErrStartTLSNotSupported
 		}
 		if err := imap.StartTLS(tlsConfig); err != nil {
-			return fmt.Errorf("imap: start TLS: %w", err)
+			return fmt.Errorf("imap: start TLS: %w: %w", ErrTLSFailed, err)
 		}
 	}
 
@@ -453,7 +453,7 @@ func (s *imapSession) readFetchedMessage(message *imap.Message, section *imap.Bo
 func imapAuthenticate(imapClient *client.Client, connection IMAPConnection) error {
 	if connection.AuthType != model.EmailAuthTypeOAuth2 {
 		if err := imapClient.Login(connection.Username, connection.Password); err != nil {
-			return fmt.Errorf("imap: authenticate: %w", err)
+			return fmt.Errorf("imap: authenticate: %w: %w", ErrAuthFailed, err)
 		}
 
 		return nil
@@ -467,7 +467,7 @@ func imapAuthenticate(imapClient *client.Client, connection IMAPConnection) erro
 		return ErrXOAUTH2NotSupported
 	}
 	if err := imapClient.Authenticate(newXOAUTH2IMAPClient(connection.Username, connection.AccessToken)); err != nil {
-		return fmt.Errorf("imap: authenticate: %w", err)
+		return fmt.Errorf("imap: authenticate: %w: %w", ErrAuthFailed, err)
 	}
 
 	return nil
