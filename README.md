@@ -84,9 +84,9 @@ releases, a configured Inbound Email Queue and agents allowed to take emails.
 
 ## Read API
 
-`EmailThreads` has five read methods: `ListEmailThreads`, `LocateEmailThread`
-(without messages), `ListEmailThreadMessages`, `LocateEmailThreadMessage` and
-`GetEmailAttachmentLink`.
+`EmailThreadService` (`webitel.email.v1`) has five read methods:
+`ListEmailThreads`, `GetEmailThread` (without messages),
+`ListEmailThreadMessages`, `GetEmailThreadMessage` and `GetEmailAttachmentLink`.
 
 - Threads are filtered by `assignment` (`CURRENT`, `HISTORY` or `ALL`, always
   the caller's own), status, profile and contact, and paged by `page`/`size`

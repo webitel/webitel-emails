@@ -4,34 +4,38 @@ import (
 	"context"
 
 	kiterrors "github.com/webitel/webitel-go-kit/pkg/errors"
+	"google.golang.org/protobuf/reflect/protoreflect"
 
-	emailpb "github.com/webitel/webitel-emails/api/email"
+	emailpb "github.com/webitel/webitel-emails/api/email/v1"
 	"github.com/webitel/webitel-emails/internal/auth"
 	"github.com/webitel/webitel-emails/internal/model"
 	"github.com/webitel/webitel-emails/internal/service"
 )
 
-// EmailProfilesServer exposes Email Profile use cases over gRPC.
-type EmailProfilesServer struct {
-	emailpb.UnimplementedEmailProfilesServer
+// EmailProfileServer exposes Email Profile use cases over gRPC.
+type EmailProfileServer struct {
+	emailpb.UnimplementedEmailProfileServiceServer
 
 	service *service.EmailProfileService
 }
 
-var _ emailpb.EmailProfilesServer = (*EmailProfilesServer)(nil)
+var _ emailpb.EmailProfileServiceServer = (*EmailProfileServer)(nil)
 
-// NewEmailProfilesServer creates an Email Profile gRPC handler.
-func NewEmailProfilesServer(profileService *service.EmailProfileService) *EmailProfilesServer {
-	return &EmailProfilesServer{service: profileService}
+// NewEmailProfileServer creates an Email Profile gRPC handler.
+func NewEmailProfileServer(profileService *service.EmailProfileService) *EmailProfileServer {
+	return &EmailProfileServer{service: profileService}
 }
 
 // ListEmailProfiles returns one page of profiles from the caller's domain.
-func (s *EmailProfilesServer) ListEmailProfiles(
+func (s *EmailProfileServer) ListEmailProfiles(
 	ctx context.Context,
 	req *emailpb.ListEmailProfilesRequest,
-) (*emailpb.EmailProfileList, error) {
+) (*emailpb.ListEmailProfilesResponse, error) {
 	session, err := emailProfileSession(ctx)
 	if err != nil {
+		return nil, err
+	}
+	if err := validateEmailProfileFields(req.GetFields()); err != nil {
 		return nil, err
 	}
 
@@ -48,17 +52,17 @@ func (s *EmailProfilesServer) ListEmailProfiles(
 
 	items := make([]*emailpb.EmailProfile, 0, len(profiles))
 	for _, profile := range profiles {
-		items = append(items, emailProfileToProto(profile))
+		items = append(items, emailProfileToProto(profile, req.GetFields()))
 	}
 
-	return &emailpb.EmailProfileList{Items: items, Next: next}, nil
+	return &emailpb.ListEmailProfilesResponse{Items: items, Next: next}, nil
 }
 
-// LocateEmailProfile returns a profile from the caller's domain.
-func (s *EmailProfilesServer) LocateEmailProfile(
+// GetEmailProfile returns a profile from the caller's domain.
+func (s *EmailProfileServer) GetEmailProfile(
 	ctx context.Context,
-	req *emailpb.LocateEmailProfileRequest,
-) (*emailpb.EmailProfile, error) {
+	req *emailpb.GetEmailProfileRequest,
+) (*emailpb.GetEmailProfileResponse, error) {
 	session, err := emailProfileSession(ctx)
 	if err != nil {
 		return nil, err
@@ -66,41 +70,51 @@ func (s *EmailProfilesServer) LocateEmailProfile(
 	if err := validateEmailProfileID(req.GetId()); err != nil {
 		return nil, err
 	}
+	if err := validateEmailProfileFields(req.GetFields()); err != nil {
+		return nil, err
+	}
 
-	profile, err := s.service.Locate(ctx, session.DomainID, req.GetId())
+	profile, err := s.service.Get(ctx, session.DomainID, req.GetId(), req.GetFields())
 	if err != nil {
 		return nil, err
 	}
 
-	return emailProfileToProto(profile), nil
+	return &emailpb.GetEmailProfileResponse{EmailProfile: emailProfileToProto(profile, req.GetFields())}, nil
 }
 
 // CreateEmailProfile creates a profile in the caller's domain.
-func (s *EmailProfilesServer) CreateEmailProfile(ctx context.Context, req *emailpb.CreateEmailProfileRequest) (*emailpb.EmailProfile, error) {
+func (s *EmailProfileServer) CreateEmailProfile(
+	ctx context.Context,
+	req *emailpb.CreateEmailProfileRequest,
+) (*emailpb.CreateEmailProfileResponse, error) {
 	session, err := emailProfileSession(ctx)
 	if err != nil {
 		return nil, err
 	}
+	if err := validateEmailProfileGroups(req.GetEmailProfile()); err != nil {
+		return nil, err
+	}
 
-	profile, err := s.service.Create(ctx, service.CreateEmailProfileInput{
+	profile, secrets := emailProfileFromProto(req.GetEmailProfile())
+	created, err := s.service.Create(ctx, service.CreateEmailProfileInput{
 		DomainID:          session.DomainID,
 		UserID:            session.UserID,
-		Profile:           emailProfileFromProto(req.GetInput()),
-		Password:          req.GetInput().GetPassword(),
-		OAuthClientSecret: req.GetInput().GetOauthClientSecret(),
+		Profile:           profile,
+		Password:          secrets.password,
+		OAuthClientSecret: secrets.clientSecret,
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	return emailProfileToProto(profile), nil
+	return &emailpb.CreateEmailProfileResponse{EmailProfile: emailProfileToProto(created, nil)}, nil
 }
 
-// UpdateEmailProfile replaces writable profile settings in the caller's domain.
-func (s *EmailProfilesServer) UpdateEmailProfile(
+// UpdateEmailProfile changes the profile fields listed in update_mask.
+func (s *EmailProfileServer) UpdateEmailProfile(
 	ctx context.Context,
 	req *emailpb.UpdateEmailProfileRequest,
-) (*emailpb.EmailProfile, error) {
+) (*emailpb.UpdateEmailProfileResponse, error) {
 	session, err := emailProfileSession(ctx)
 	if err != nil {
 		return nil, err
@@ -108,27 +122,32 @@ func (s *EmailProfilesServer) UpdateEmailProfile(
 	if err := validateEmailProfileID(req.GetId()); err != nil {
 		return nil, err
 	}
+	if req.GetUpdateMask() == nil {
+		return nil, invalidEmailProfileRequest("update_mask_required", "update_mask is required")
+	}
 
-	profile, err := s.service.Update(ctx, service.UpdateEmailProfileInput{
+	profile, secrets := emailProfileFromProto(req.GetEmailProfile())
+	updated, err := s.service.Update(ctx, service.UpdateEmailProfileInput{
 		DomainID:          session.DomainID,
 		UserID:            session.UserID,
 		ID:                req.GetId(),
-		Profile:           emailProfileFromProto(req.GetInput()),
-		Password:          req.GetInput().GetPassword(),
-		OAuthClientSecret: req.GetInput().GetOauthClientSecret(),
+		Profile:           profile,
+		Paths:             req.GetUpdateMask().GetPaths(),
+		Password:          secrets.password,
+		OAuthClientSecret: secrets.clientSecret,
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	return emailProfileToProto(profile), nil
+	return &emailpb.UpdateEmailProfileResponse{EmailProfile: emailProfileToProto(updated, nil)}, nil
 }
 
 // DeleteEmailProfile removes a profile from the caller's domain.
-func (s *EmailProfilesServer) DeleteEmailProfile(
+func (s *EmailProfileServer) DeleteEmailProfile(
 	ctx context.Context,
 	req *emailpb.DeleteEmailProfileRequest,
-) (*emailpb.EmailProfile, error) {
+) (*emailpb.DeleteEmailProfileResponse, error) {
 	session, err := emailProfileSession(ctx)
 	if err != nil {
 		return nil, err
@@ -137,16 +156,15 @@ func (s *EmailProfilesServer) DeleteEmailProfile(
 		return nil, err
 	}
 
-	profile, err := s.service.Delete(ctx, session.DomainID, req.GetId())
-	if err != nil {
+	if _, err := s.service.Delete(ctx, session.DomainID, req.GetId()); err != nil {
 		return nil, err
 	}
 
-	return emailProfileToProto(profile), nil
+	return &emailpb.DeleteEmailProfileResponse{}, nil
 }
 
 // TestEmailProfile validates the saved IMAP and SMTP connection settings.
-func (s *EmailProfilesServer) TestEmailProfile(
+func (s *EmailProfileServer) TestEmailProfile(
 	ctx context.Context,
 	req *emailpb.TestEmailProfileRequest,
 ) (*emailpb.TestEmailProfileResponse, error) {
@@ -169,8 +187,11 @@ func (s *EmailProfilesServer) TestEmailProfile(
 	}, nil
 }
 
-// BeginEmailProfileOAuth returns the provider authorization URL for a profile.
-func (s *EmailProfilesServer) BeginEmailProfileOAuth(ctx context.Context, req *emailpb.BeginEmailProfileOAuthRequest) (*emailpb.BeginEmailProfileOAuthResponse, error) {
+// StartEmailProfileOAuth returns the provider authorization URL for a profile.
+func (s *EmailProfileServer) StartEmailProfileOAuth(
+	ctx context.Context,
+	req *emailpb.StartEmailProfileOAuthRequest,
+) (*emailpb.StartEmailProfileOAuthResponse, error) {
 	session, err := emailProfileSession(ctx)
 	if err != nil {
 		return nil, err
@@ -184,14 +205,17 @@ func (s *EmailProfilesServer) BeginEmailProfileOAuth(ctx context.Context, req *e
 		return nil, err
 	}
 
-	return &emailpb.BeginEmailProfileOAuthResponse{
+	return &emailpb.StartEmailProfileOAuthResponse{
 		AuthUrl: result.AuthURL,
 		State:   result.State,
 	}, nil
 }
 
 // CompleteEmailProfileOAuth stores the authorization result for a profile.
-func (s *EmailProfilesServer) CompleteEmailProfileOAuth(ctx context.Context, req *emailpb.CompleteEmailProfileOAuthRequest) (*emailpb.EmailProfile, error) {
+func (s *EmailProfileServer) CompleteEmailProfileOAuth(
+	ctx context.Context,
+	req *emailpb.CompleteEmailProfileOAuthRequest,
+) (*emailpb.CompleteEmailProfileOAuthResponse, error) {
 	session, err := emailProfileSession(ctx)
 	if err != nil {
 		return nil, err
@@ -212,14 +236,14 @@ func (s *EmailProfilesServer) CompleteEmailProfileOAuth(ctx context.Context, req
 		return nil, err
 	}
 
-	return emailProfileToProto(profile), nil
+	return &emailpb.CompleteEmailProfileOAuthResponse{EmailProfile: emailProfileToProto(profile, nil)}, nil
 }
 
 // DisconnectEmailProfileOAuth clears a profile's stored OAuth authorization.
-func (s *EmailProfilesServer) DisconnectEmailProfileOAuth(
+func (s *EmailProfileServer) DisconnectEmailProfileOAuth(
 	ctx context.Context,
 	req *emailpb.DisconnectEmailProfileOAuthRequest,
-) (*emailpb.EmailProfile, error) {
+) (*emailpb.DisconnectEmailProfileOAuthResponse, error) {
 	session, err := emailProfileSession(ctx)
 	if err != nil {
 		return nil, err
@@ -233,7 +257,37 @@ func (s *EmailProfilesServer) DisconnectEmailProfileOAuth(
 		return nil, err
 	}
 
-	return emailProfileToProto(profile), nil
+	return &emailpb.DisconnectEmailProfileOAuthResponse{EmailProfile: emailProfileToProto(profile, nil)}, nil
+}
+
+// validateEmailProfileGroups requires the servers and an authentication method on create.
+func validateEmailProfileGroups(profile *emailpb.EmailProfile) error {
+	switch {
+	case profile.GetImap() == nil:
+		return invalidEmailProfileRequest("imap_required", "imap is required")
+	case profile.GetSmtp() == nil:
+		return invalidEmailProfileRequest("smtp_required", "smtp is required")
+	case profile.GetAuth().GetMethod() == nil:
+		return invalidEmailProfileRequest("auth_method_required", "authentication method is required")
+	default:
+		return nil
+	}
+}
+
+// validateEmailProfileFields accepts only top-level field names of EmailProfile.
+func validateEmailProfileFields(fields []string) error {
+	known := (&emailpb.EmailProfile{}).ProtoReflect().Descriptor().Fields()
+	for _, name := range fields {
+		if known.ByName(protoreflect.Name(name)) == nil {
+			return invalidEmailProfileRequest("fields_invalid", "unknown field "+name)
+		}
+	}
+
+	return nil
+}
+
+func invalidEmailProfileRequest(id, message string) error {
+	return kiterrors.InvalidArgument(message, kiterrors.WithID("email.profile."+id))
 }
 
 func emailProfileSession(ctx context.Context) (*auth.Session, error) {
