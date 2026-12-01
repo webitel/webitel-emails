@@ -132,7 +132,7 @@ func Close(ctx context.Context) error {
 // prepare applies the embedded migrations through the same migrator the service
 // uses, so the tests exercise the real migration path.
 func prepare(ctx context.Context, db *pgxpool.Pool) error {
-	// The Email Profile projection joins a table owned by another service, which
+	// The Email Profile projection joins tables owned by other services, which
 	// the tests stand in for.
 	const directoryStub = `
 CREATE SCHEMA IF NOT EXISTS directory;
@@ -142,7 +142,13 @@ CREATE TABLE IF NOT EXISTS directory.wbt_user (
     username text NOT NULL DEFAULT ''
 );
 -- The read API joins users within the domain of a Thread.
-ALTER TABLE directory.wbt_user ADD COLUMN IF NOT EXISTS dc bigint NOT NULL DEFAULT 0;`
+ALTER TABLE directory.wbt_user ADD COLUMN IF NOT EXISTS dc bigint NOT NULL DEFAULT 0;
+CREATE SCHEMA IF NOT EXISTS flow;
+CREATE TABLE IF NOT EXISTS flow.acr_routing_scheme (
+    id        bigint PRIMARY KEY,
+    domain_id bigint NOT NULL,
+    name      text NOT NULL DEFAULT ''
+);`
 
 	if _, err := db.Exec(ctx, directoryStub); err != nil {
 		return fmt.Errorf("directory stub: %w", err)

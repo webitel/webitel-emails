@@ -56,6 +56,11 @@ func (s *EmailProfileService) Locate(ctx context.Context, domainID, id int64) (*
 	return s.store.Locate(ctx, domainID, id)
 }
 
+// Get returns an Email Profile within a domain limited to the named top-level fields.
+func (s *EmailProfileService) Get(ctx context.Context, domainID, id int64, fields []string) (*model.EmailProfile, error) {
+	return s.store.LocateFields(ctx, domainID, id, fields)
+}
+
 // CreateEmailProfileInput is a new profile with its plaintext write-only secrets.
 type CreateEmailProfileInput struct {
 	DomainID          int64
@@ -65,17 +70,16 @@ type CreateEmailProfileInput struct {
 	OAuthClientSecret string
 }
 
-// UpdateEmailProfileInput replaces writable settings of profile ID; an empty
-// secret keeps the stored one unless the auth settings require a new one.
+// UpdateEmailProfileInput changes the fields of profile ID listed in Paths
+// (update_mask paths); secrets are taken only when listed by their own paths.
 type UpdateEmailProfileInput struct {
 	DomainID          int64
 	UserID            int64
 	ID                int64
 	Profile           *model.EmailProfile
+	Paths             []string
 	Password          string
 	OAuthClientSecret string
-	// AllowSend nil keeps the stored value.
-	AllowSend *bool
 }
 
 // Create stores an Email Profile within a domain.
@@ -103,48 +107,96 @@ func (s *EmailProfileService) Create(ctx context.Context, input CreateEmailProfi
 	})
 }
 
-// Update replaces writable Email Profile settings within a domain.
+// emailProfileUpdateAttempts bounds rereads when another instance changes the
+// profile between the read and the write.
+const emailProfileUpdateAttempts = 3
+
+// Update applies update_mask paths to an Email Profile within a domain and
+// validates the resulting profile; a mask without writable paths returns the
+// profile unchanged.
 func (s *EmailProfileService) Update(ctx context.Context, input UpdateEmailProfileInput) (*model.EmailProfile, error) {
-	profile := input.Profile
-	if err := prepareEmailProfile(profile); err != nil {
-		return nil, err
+	if len(input.Paths) == 0 {
+		return s.store.Locate(ctx, input.DomainID, input.ID)
+	}
+	if input.Profile == nil {
+		return nil, invalidEmailProfile("input_required", "email profile is required")
 	}
 
 	entry := s.oauthTokenEntry(input.DomainID, input.ID)
 	entry.mu.Lock()
 	defer entry.mu.Unlock()
 
-	current, err := s.store.Locate(ctx, input.DomainID, input.ID)
-	if err != nil {
-		return nil, err
+	for range emailProfileUpdateAttempts {
+		current, err := s.store.Locate(ctx, input.DomainID, input.ID)
+		if err != nil {
+			return nil, err
+		}
+
+		updated, err := s.updateFrom(ctx, input, current)
+		if kiterrors.ID(err) == "store.email_profile.not_found" {
+			continue // changed or deleted since the read; the next read tells which
+		}
+		if err != nil {
+			return nil, err
+		}
+		if updated != current {
+			entry.token = nil
+		}
+
+		return updated, nil
 	}
 
-	sealedPassword, err := s.sealBasicPassword(ctx, profile, input.Password, false)
-	if err != nil {
-		return nil, err
-	}
-	sealedOAuthClientSecret, err := s.sealOAuthClientSecret(
-		ctx, profile, input.OAuthClientSecret, profile.OAuthClientChangedFrom(current),
+	return nil, kiterrors.Aborted(
+		"email profile was changed concurrently, retry the update",
+		kiterrors.WithID("email.profile.update_conflict"),
 	)
+}
+
+// updateFrom writes the masked changes over current only if the stored profile
+// is still the version current was read at.
+func (s *EmailProfileService) updateFrom(
+	ctx context.Context,
+	input UpdateEmailProfileInput,
+	current *model.EmailProfile,
+) (*model.EmailProfile, error) {
+	profile, secrets, err := applyEmailProfileMask(current, input.Profile, input.Paths)
 	if err != nil {
 		return nil, err
 	}
+	if secrets.empty {
+		return current, nil
+	}
+	if err := prepareEmailProfile(profile); err != nil {
+		return nil, err
+	}
 
-	updated, err := s.store.Update(ctx, store.UpdateEmailProfileParams{
+	var sealedPassword, sealedOAuthClientSecret []byte
+	if secrets.password {
+		if input.Password == "" {
+			return nil, invalidEmailProfile("password_empty", "password must not be empty")
+		}
+		if sealedPassword, err = s.sealBasicPassword(ctx, profile, input.Password, true); err != nil {
+			return nil, err
+		}
+	}
+	if secrets.clientSecret {
+		if input.OAuthClientSecret == "" {
+			return nil, invalidEmailProfile("oauth_client_secret_empty", "OAuth client secret must not be empty")
+		}
+		if sealedOAuthClientSecret, err = s.sealOAuthClientSecret(ctx, profile, input.OAuthClientSecret, true); err != nil {
+			return nil, err
+		}
+	}
+
+	return s.store.Update(ctx, store.UpdateEmailProfileParams{
 		DomainID:          input.DomainID,
 		UserID:            input.UserID,
 		ID:                input.ID,
+		Version:           current.UpdatedAt,
 		Profile:           profile,
 		Password:          sealedPassword,
 		OAuthClientSecret: sealedOAuthClientSecret,
-		AllowSend:         input.AllowSend,
 	})
-	if err != nil {
-		return nil, err
-	}
-	entry.token = nil
-
-	return updated, nil
 }
 
 // Delete removes an Email Profile within a domain and returns its last state.
@@ -265,7 +317,8 @@ func (s *EmailProfileService) storeOAuthTokenFailure(
 	domainID, id int64,
 	tokenErr error,
 ) (*model.EmailProfileTestResult, error) {
-	tokenError := model.EmailConnectionTestResult{Error: tokenErr.Error()}
+	errorID := ConnectionErrorID(tokenErr)
+	tokenError := model.EmailConnectionTestResult{ErrorID: errorID}
 	result := &model.EmailProfileTestResult{IMAP: tokenError, SMTP: tokenError}
 
 	state := model.EmailConnectionStateError
@@ -273,7 +326,8 @@ func (s *EmailProfileService) storeOAuthTokenFailure(
 		state = model.EmailConnectionStateReauthorizationRequired
 	}
 
-	if err := s.store.SetConnectionResult(ctx, domainID, id, state, tokenErr.Error(), false); err != nil {
+	description := model.EmailConnectionErrorDescription(errorID)
+	if err := s.store.SetConnectionResult(ctx, domainID, id, state, description, false); err != nil {
 		return nil, err
 	}
 
@@ -311,7 +365,7 @@ func connectionTestResult(err error) model.EmailConnectionTestResult {
 		return model.EmailConnectionTestResult{Success: true}
 	}
 
-	return model.EmailConnectionTestResult{Error: err.Error()}
+	return model.EmailConnectionTestResult{ErrorID: ConnectionErrorID(err)}
 }
 
 func connectionState(result *model.EmailProfileTestResult) (model.EmailConnectionState, string, bool) {
@@ -321,10 +375,10 @@ func connectionState(result *model.EmailProfileTestResult) (model.EmailConnectio
 
 	errors := make([]string, 0, 2)
 	if !result.IMAP.Success {
-		errors = append(errors, "IMAP: "+result.IMAP.Error)
+		errors = append(errors, "IMAP: "+model.EmailConnectionErrorDescription(result.IMAP.ErrorID))
 	}
 	if !result.SMTP.Success {
-		errors = append(errors, "SMTP: "+result.SMTP.Error)
+		errors = append(errors, "SMTP: "+model.EmailConnectionErrorDescription(result.SMTP.ErrorID))
 	}
 
 	return model.EmailConnectionStateError, strings.Join(errors, "; "), false

@@ -2,11 +2,13 @@
 // versions:
 // 	protoc-gen-go v1.36.12
 // 	protoc        (unknown)
-// source: thread.proto
+// source: v1/email_thread.proto
 
-package email
+package emailv1
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	email "github.com/webitel/webitel-emails/api/email"
 	_ "github.com/webitel/webitel-go-kit/cmd/protoc-gen-go-webitel/gen/go/proto/webitel"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -67,11 +69,11 @@ func (x EmailThreadStatus) String() string {
 }
 
 func (EmailThreadStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_thread_proto_enumTypes[0].Descriptor()
+	return file_v1_email_thread_proto_enumTypes[0].Descriptor()
 }
 
 func (EmailThreadStatus) Type() protoreflect.EnumType {
-	return &file_thread_proto_enumTypes[0]
+	return &file_v1_email_thread_proto_enumTypes[0]
 }
 
 func (x EmailThreadStatus) Number() protoreflect.EnumNumber {
@@ -80,7 +82,7 @@ func (x EmailThreadStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EmailThreadStatus.Descriptor instead.
 func (EmailThreadStatus) EnumDescriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{0}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{0}
 }
 
 // EmailThreadAccess tells why the caller sees a conversation.
@@ -120,11 +122,11 @@ func (x EmailThreadAccess) String() string {
 }
 
 func (EmailThreadAccess) Descriptor() protoreflect.EnumDescriptor {
-	return file_thread_proto_enumTypes[1].Descriptor()
+	return file_v1_email_thread_proto_enumTypes[1].Descriptor()
 }
 
 func (EmailThreadAccess) Type() protoreflect.EnumType {
-	return &file_thread_proto_enumTypes[1]
+	return &file_v1_email_thread_proto_enumTypes[1]
 }
 
 func (x EmailThreadAccess) Number() protoreflect.EnumNumber {
@@ -133,7 +135,7 @@ func (x EmailThreadAccess) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EmailThreadAccess.Descriptor instead.
 func (EmailThreadAccess) EnumDescriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{1}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{1}
 }
 
 // EmailThreadAssignment selects conversations by the caller's relation to them.
@@ -175,11 +177,11 @@ func (x EmailThreadAssignment) String() string {
 }
 
 func (EmailThreadAssignment) Descriptor() protoreflect.EnumDescriptor {
-	return file_thread_proto_enumTypes[2].Descriptor()
+	return file_v1_email_thread_proto_enumTypes[2].Descriptor()
 }
 
 func (EmailThreadAssignment) Type() protoreflect.EnumType {
-	return &file_thread_proto_enumTypes[2]
+	return &file_v1_email_thread_proto_enumTypes[2]
 }
 
 func (x EmailThreadAssignment) Number() protoreflect.EnumNumber {
@@ -188,7 +190,7 @@ func (x EmailThreadAssignment) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EmailThreadAssignment.Descriptor instead.
 func (EmailThreadAssignment) EnumDescriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{2}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{2}
 }
 
 // EmailContactResolutionState tells why a conversation has or has no contact.
@@ -237,11 +239,11 @@ func (x EmailContactResolutionState) String() string {
 }
 
 func (EmailContactResolutionState) Descriptor() protoreflect.EnumDescriptor {
-	return file_thread_proto_enumTypes[3].Descriptor()
+	return file_v1_email_thread_proto_enumTypes[3].Descriptor()
 }
 
 func (EmailContactResolutionState) Type() protoreflect.EnumType {
-	return &file_thread_proto_enumTypes[3]
+	return &file_v1_email_thread_proto_enumTypes[3]
 }
 
 func (x EmailContactResolutionState) Number() protoreflect.EnumNumber {
@@ -250,7 +252,7 @@ func (x EmailContactResolutionState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EmailContactResolutionState.Descriptor instead.
 func (EmailContactResolutionState) EnumDescriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{3}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{3}
 }
 
 type EmailMessageDirection int32
@@ -286,11 +288,11 @@ func (x EmailMessageDirection) String() string {
 }
 
 func (EmailMessageDirection) Descriptor() protoreflect.EnumDescriptor {
-	return file_thread_proto_enumTypes[4].Descriptor()
+	return file_v1_email_thread_proto_enumTypes[4].Descriptor()
 }
 
 func (EmailMessageDirection) Type() protoreflect.EnumType {
-	return &file_thread_proto_enumTypes[4]
+	return &file_v1_email_thread_proto_enumTypes[4]
 }
 
 func (x EmailMessageDirection) Number() protoreflect.EnumNumber {
@@ -299,7 +301,7 @@ func (x EmailMessageDirection) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EmailMessageDirection.Descriptor instead.
 func (EmailMessageDirection) EnumDescriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{4}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{4}
 }
 
 type EmailMessageKind int32
@@ -338,11 +340,11 @@ func (x EmailMessageKind) String() string {
 }
 
 func (EmailMessageKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_thread_proto_enumTypes[5].Descriptor()
+	return file_v1_email_thread_proto_enumTypes[5].Descriptor()
 }
 
 func (EmailMessageKind) Type() protoreflect.EnumType {
-	return &file_thread_proto_enumTypes[5]
+	return &file_v1_email_thread_proto_enumTypes[5]
 }
 
 func (x EmailMessageKind) Number() protoreflect.EnumNumber {
@@ -351,7 +353,7 @@ func (x EmailMessageKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EmailMessageKind.Descriptor instead.
 func (EmailMessageKind) EnumDescriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{5}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{5}
 }
 
 // EmailMessageOrder is the chronological direction of a message page.
@@ -389,11 +391,11 @@ func (x EmailMessageOrder) String() string {
 }
 
 func (EmailMessageOrder) Descriptor() protoreflect.EnumDescriptor {
-	return file_thread_proto_enumTypes[6].Descriptor()
+	return file_v1_email_thread_proto_enumTypes[6].Descriptor()
 }
 
 func (EmailMessageOrder) Type() protoreflect.EnumType {
-	return &file_thread_proto_enumTypes[6]
+	return &file_v1_email_thread_proto_enumTypes[6]
 }
 
 func (x EmailMessageOrder) Number() protoreflect.EnumNumber {
@@ -402,7 +404,7 @@ func (x EmailMessageOrder) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EmailMessageOrder.Descriptor instead.
 func (EmailMessageOrder) EnumDescriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{6}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{6}
 }
 
 // EmailInlineContentStatus tells whether the inline images of an HTML body
@@ -445,11 +447,11 @@ func (x EmailInlineContentStatus) String() string {
 }
 
 func (EmailInlineContentStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_thread_proto_enumTypes[7].Descriptor()
+	return file_v1_email_thread_proto_enumTypes[7].Descriptor()
 }
 
 func (EmailInlineContentStatus) Type() protoreflect.EnumType {
-	return &file_thread_proto_enumTypes[7]
+	return &file_v1_email_thread_proto_enumTypes[7]
 }
 
 func (x EmailInlineContentStatus) Number() protoreflect.EnumNumber {
@@ -458,7 +460,7 @@ func (x EmailInlineContentStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EmailInlineContentStatus.Descriptor instead.
 func (EmailInlineContentStatus) EnumDescriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{7}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{7}
 }
 
 type EmailAttachmentDisposition int32
@@ -494,11 +496,11 @@ func (x EmailAttachmentDisposition) String() string {
 }
 
 func (EmailAttachmentDisposition) Descriptor() protoreflect.EnumDescriptor {
-	return file_thread_proto_enumTypes[8].Descriptor()
+	return file_v1_email_thread_proto_enumTypes[8].Descriptor()
 }
 
 func (EmailAttachmentDisposition) Type() protoreflect.EnumType {
-	return &file_thread_proto_enumTypes[8]
+	return &file_v1_email_thread_proto_enumTypes[8]
 }
 
 func (x EmailAttachmentDisposition) Number() protoreflect.EnumNumber {
@@ -507,7 +509,7 @@ func (x EmailAttachmentDisposition) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EmailAttachmentDisposition.Descriptor instead.
 func (EmailAttachmentDisposition) EnumDescriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{8}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{8}
 }
 
 type EmailAttachmentState int32
@@ -544,11 +546,11 @@ func (x EmailAttachmentState) String() string {
 }
 
 func (EmailAttachmentState) Descriptor() protoreflect.EnumDescriptor {
-	return file_thread_proto_enumTypes[9].Descriptor()
+	return file_v1_email_thread_proto_enumTypes[9].Descriptor()
 }
 
 func (EmailAttachmentState) Type() protoreflect.EnumType {
-	return &file_thread_proto_enumTypes[9]
+	return &file_v1_email_thread_proto_enumTypes[9]
 }
 
 func (x EmailAttachmentState) Number() protoreflect.EnumNumber {
@@ -557,7 +559,7 @@ func (x EmailAttachmentState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EmailAttachmentState.Descriptor instead.
 func (EmailAttachmentState) EnumDescriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{9}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{9}
 }
 
 type EmailAttachmentSkippedReason int32
@@ -599,11 +601,11 @@ func (x EmailAttachmentSkippedReason) String() string {
 }
 
 func (EmailAttachmentSkippedReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_thread_proto_enumTypes[10].Descriptor()
+	return file_v1_email_thread_proto_enumTypes[10].Descriptor()
 }
 
 func (EmailAttachmentSkippedReason) Type() protoreflect.EnumType {
-	return &file_thread_proto_enumTypes[10]
+	return &file_v1_email_thread_proto_enumTypes[10]
 }
 
 func (x EmailAttachmentSkippedReason) Number() protoreflect.EnumNumber {
@@ -612,7 +614,7 @@ func (x EmailAttachmentSkippedReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EmailAttachmentSkippedReason.Descriptor instead.
 func (EmailAttachmentSkippedReason) EnumDescriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{10}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{10}
 }
 
 // EmailDeliveryStatus is the SMTP delivery of an outbound email.
@@ -653,11 +655,11 @@ func (x EmailDeliveryStatus) String() string {
 }
 
 func (EmailDeliveryStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_thread_proto_enumTypes[11].Descriptor()
+	return file_v1_email_thread_proto_enumTypes[11].Descriptor()
 }
 
 func (EmailDeliveryStatus) Type() protoreflect.EnumType {
-	return &file_thread_proto_enumTypes[11]
+	return &file_v1_email_thread_proto_enumTypes[11]
 }
 
 func (x EmailDeliveryStatus) Number() protoreflect.EnumNumber {
@@ -666,7 +668,7 @@ func (x EmailDeliveryStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EmailDeliveryStatus.Descriptor instead.
 func (EmailDeliveryStatus) EnumDescriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{11}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{11}
 }
 
 // EmailDeliveryError tells why the delivery failed.
@@ -725,11 +727,11 @@ func (x EmailDeliveryError) String() string {
 }
 
 func (EmailDeliveryError) Descriptor() protoreflect.EnumDescriptor {
-	return file_thread_proto_enumTypes[12].Descriptor()
+	return file_v1_email_thread_proto_enumTypes[12].Descriptor()
 }
 
 func (EmailDeliveryError) Type() protoreflect.EnumType {
-	return &file_thread_proto_enumTypes[12]
+	return &file_v1_email_thread_proto_enumTypes[12]
 }
 
 func (x EmailDeliveryError) Number() protoreflect.EnumNumber {
@@ -738,7 +740,7 @@ func (x EmailDeliveryError) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EmailDeliveryError.Descriptor instead.
 func (EmailDeliveryError) EnumDescriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{12}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{12}
 }
 
 // EmailContactMode is the operator's confirmed contact of a new conversation.
@@ -778,11 +780,11 @@ func (x EmailContactMode) String() string {
 }
 
 func (EmailContactMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_thread_proto_enumTypes[13].Descriptor()
+	return file_v1_email_thread_proto_enumTypes[13].Descriptor()
 }
 
 func (EmailContactMode) Type() protoreflect.EnumType {
-	return &file_thread_proto_enumTypes[13]
+	return &file_v1_email_thread_proto_enumTypes[13]
 }
 
 func (x EmailContactMode) Number() protoreflect.EnumNumber {
@@ -791,14 +793,15 @@ func (x EmailContactMode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EmailContactMode.Descriptor instead.
 func (EmailContactMode) EnumDescriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{13}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{13}
 }
 
-// BindEmailThreadContactRequest selects a conversation and the contact to link.
+// Request to link a conversation to a contact.
 type BindEmailThreadContactRequest struct {
-	state    protoimpl.MessageState `protogen:"open.v1"`
-	ThreadId int64                  `protobuf:"varint,1,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
-	// Identifier of an existing contact of the same domain.
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Conversation id.
+	ThreadId int64 `protobuf:"varint,1,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
+	// Id of an existing contact of the same domain.
 	ContactId     int64 `protobuf:"varint,2,opt,name=contact_id,json=contactId,proto3" json:"contact_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -806,7 +809,7 @@ type BindEmailThreadContactRequest struct {
 
 func (x *BindEmailThreadContactRequest) Reset() {
 	*x = BindEmailThreadContactRequest{}
-	mi := &file_thread_proto_msgTypes[0]
+	mi := &file_v1_email_thread_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -818,7 +821,7 @@ func (x *BindEmailThreadContactRequest) String() string {
 func (*BindEmailThreadContactRequest) ProtoMessage() {}
 
 func (x *BindEmailThreadContactRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[0]
+	mi := &file_v1_email_thread_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -831,7 +834,7 @@ func (x *BindEmailThreadContactRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BindEmailThreadContactRequest.ProtoReflect.Descriptor instead.
 func (*BindEmailThreadContactRequest) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{0}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *BindEmailThreadContactRequest) GetThreadId() int64 {
@@ -848,7 +851,7 @@ func (x *BindEmailThreadContactRequest) GetContactId() int64 {
 	return 0
 }
 
-// BindEmailThreadContactResponse confirms the binding.
+// Empty response of a linked conversation.
 type BindEmailThreadContactResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -857,7 +860,7 @@ type BindEmailThreadContactResponse struct {
 
 func (x *BindEmailThreadContactResponse) Reset() {
 	*x = BindEmailThreadContactResponse{}
-	mi := &file_thread_proto_msgTypes[1]
+	mi := &file_v1_email_thread_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -869,7 +872,7 @@ func (x *BindEmailThreadContactResponse) String() string {
 func (*BindEmailThreadContactResponse) ProtoMessage() {}
 
 func (x *BindEmailThreadContactResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[1]
+	mi := &file_v1_email_thread_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -882,20 +885,21 @@ func (x *BindEmailThreadContactResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BindEmailThreadContactResponse.ProtoReflect.Descriptor instead.
 func (*BindEmailThreadContactResponse) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{1}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{1}
 }
 
-// UnbindEmailThreadContactRequest selects the conversation to unlink.
+// Request to remove the contact of a conversation.
 type UnbindEmailThreadContactRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ThreadId      int64                  `protobuf:"varint,1,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Conversation id.
+	ThreadId      int64 `protobuf:"varint,1,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UnbindEmailThreadContactRequest) Reset() {
 	*x = UnbindEmailThreadContactRequest{}
-	mi := &file_thread_proto_msgTypes[2]
+	mi := &file_v1_email_thread_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -907,7 +911,7 @@ func (x *UnbindEmailThreadContactRequest) String() string {
 func (*UnbindEmailThreadContactRequest) ProtoMessage() {}
 
 func (x *UnbindEmailThreadContactRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[2]
+	mi := &file_v1_email_thread_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -920,7 +924,7 @@ func (x *UnbindEmailThreadContactRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnbindEmailThreadContactRequest.ProtoReflect.Descriptor instead.
 func (*UnbindEmailThreadContactRequest) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{2}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *UnbindEmailThreadContactRequest) GetThreadId() int64 {
@@ -930,7 +934,7 @@ func (x *UnbindEmailThreadContactRequest) GetThreadId() int64 {
 	return 0
 }
 
-// UnbindEmailThreadContactResponse confirms the removal.
+// Empty response of an unlinked conversation.
 type UnbindEmailThreadContactResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -939,7 +943,7 @@ type UnbindEmailThreadContactResponse struct {
 
 func (x *UnbindEmailThreadContactResponse) Reset() {
 	*x = UnbindEmailThreadContactResponse{}
-	mi := &file_thread_proto_msgTypes[3]
+	mi := &file_v1_email_thread_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -951,7 +955,7 @@ func (x *UnbindEmailThreadContactResponse) String() string {
 func (*UnbindEmailThreadContactResponse) ProtoMessage() {}
 
 func (x *UnbindEmailThreadContactResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[3]
+	mi := &file_v1_email_thread_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -964,7 +968,7 @@ func (x *UnbindEmailThreadContactResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnbindEmailThreadContactResponse.ProtoReflect.Descriptor instead.
 func (*UnbindEmailThreadContactResponse) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{3}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{3}
 }
 
 // EmailAddress is one participant address of an email.
@@ -978,7 +982,7 @@ type EmailAddress struct {
 
 func (x *EmailAddress) Reset() {
 	*x = EmailAddress{}
-	mi := &file_thread_proto_msgTypes[4]
+	mi := &file_v1_email_thread_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -990,7 +994,7 @@ func (x *EmailAddress) String() string {
 func (*EmailAddress) ProtoMessage() {}
 
 func (x *EmailAddress) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[4]
+	mi := &file_v1_email_thread_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1003,7 +1007,7 @@ func (x *EmailAddress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EmailAddress.ProtoReflect.Descriptor instead.
 func (*EmailAddress) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{4}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *EmailAddress) GetAddress() string {
@@ -1024,7 +1028,7 @@ func (x *EmailAddress) GetName() string {
 type EmailThreadPreview struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	MessageId int64                  `protobuf:"varint,1,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
-	Direction EmailMessageDirection  `protobuf:"varint,2,opt,name=direction,proto3,enum=webitel.email.EmailMessageDirection" json:"direction,omitempty"`
+	Direction EmailMessageDirection  `protobuf:"varint,2,opt,name=direction,proto3,enum=webitel.email.v1.EmailMessageDirection" json:"direction,omitempty"`
 	From      *EmailAddress          `protobuf:"bytes,3,opt,name=from,proto3" json:"from,omitempty"`
 	// Up to 200 characters of the plain text body; may be empty.
 	Text          string `protobuf:"bytes,4,opt,name=text,proto3" json:"text,omitempty"`
@@ -1035,7 +1039,7 @@ type EmailThreadPreview struct {
 
 func (x *EmailThreadPreview) Reset() {
 	*x = EmailThreadPreview{}
-	mi := &file_thread_proto_msgTypes[5]
+	mi := &file_v1_email_thread_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1047,7 +1051,7 @@ func (x *EmailThreadPreview) String() string {
 func (*EmailThreadPreview) ProtoMessage() {}
 
 func (x *EmailThreadPreview) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[5]
+	mi := &file_v1_email_thread_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1060,7 +1064,7 @@ func (x *EmailThreadPreview) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EmailThreadPreview.ProtoReflect.Descriptor instead.
 func (*EmailThreadPreview) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{5}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *EmailThreadPreview) GetMessageId() int64 {
@@ -1103,21 +1107,21 @@ func (x *EmailThreadPreview) GetReceivedAt() int64 {
 type EmailThread struct {
 	state                  protoimpl.MessageState      `protogen:"open.v1"`
 	Id                     int64                       `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	Profile                *Lookup                     `protobuf:"bytes,2,opt,name=profile,proto3" json:"profile,omitempty"`
+	Profile                *email.Lookup               `protobuf:"bytes,2,opt,name=profile,proto3" json:"profile,omitempty"`
 	Subject                string                      `protobuf:"bytes,3,opt,name=subject,proto3" json:"subject,omitempty"`
-	Status                 EmailThreadStatus           `protobuf:"varint,4,opt,name=status,proto3,enum=webitel.email.EmailThreadStatus" json:"status,omitempty"`
+	Status                 EmailThreadStatus           `protobuf:"varint,4,opt,name=status,proto3,enum=webitel.email.v1.EmailThreadStatus" json:"status,omitempty"`
 	StatusChangedAt        int64                       `protobuf:"varint,5,opt,name=status_changed_at,json=statusChangedAt,proto3" json:"status_changed_at,omitempty"`
 	CreatedAt              int64                       `protobuf:"varint,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt              int64                       `protobuf:"varint,7,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	LastMessageAt          int64                       `protobuf:"varint,8,opt,name=last_message_at,json=lastMessageAt,proto3" json:"last_message_at,omitempty"`
 	CompletedAt            int64                       `protobuf:"varint,9,opt,name=completed_at,json=completedAt,proto3" json:"completed_at,omitempty"`
 	ContactId              int64                       `protobuf:"varint,10,opt,name=contact_id,json=contactId,proto3" json:"contact_id,omitempty"`
-	ContactResolutionState EmailContactResolutionState `protobuf:"varint,11,opt,name=contact_resolution_state,json=contactResolutionState,proto3,enum=webitel.email.EmailContactResolutionState" json:"contact_resolution_state,omitempty"`
+	ContactResolutionState EmailContactResolutionState `protobuf:"varint,11,opt,name=contact_resolution_state,json=contactResolutionState,proto3,enum=webitel.email.v1.EmailContactResolutionState" json:"contact_resolution_state,omitempty"`
 	QueueId                int64                       `protobuf:"varint,12,opt,name=queue_id,json=queueId,proto3" json:"queue_id,omitempty"`
 	PostponedUntil         int64                       `protobuf:"varint,13,opt,name=postponed_until,json=postponedUntil,proto3" json:"postponed_until,omitempty"`
-	CurrentUser            *Lookup                     `protobuf:"bytes,14,opt,name=current_user,json=currentUser,proto3" json:"current_user,omitempty"`
-	LastHandledUser        *Lookup                     `protobuf:"bytes,15,opt,name=last_handled_user,json=lastHandledUser,proto3" json:"last_handled_user,omitempty"`
-	Access                 EmailThreadAccess           `protobuf:"varint,16,opt,name=access,proto3,enum=webitel.email.EmailThreadAccess" json:"access,omitempty"`
+	CurrentUser            *email.Lookup               `protobuf:"bytes,14,opt,name=current_user,json=currentUser,proto3" json:"current_user,omitempty"`
+	LastHandledUser        *email.Lookup               `protobuf:"bytes,15,opt,name=last_handled_user,json=lastHandledUser,proto3" json:"last_handled_user,omitempty"`
+	Access                 EmailThreadAccess           `protobuf:"varint,16,opt,name=access,proto3,enum=webitel.email.v1.EmailThreadAccess" json:"access,omitempty"`
 	// Set only for EMAIL_THREAD_ACCESS_CURRENT. The version is meaningful only
 	// with a non-zero attempt id, since an attempt starts at version zero.
 	CurrentAttemptId      int64               `protobuf:"varint,17,opt,name=current_attempt_id,json=currentAttemptId,proto3" json:"current_attempt_id,omitempty"`
@@ -1137,7 +1141,7 @@ type EmailThread struct {
 
 func (x *EmailThread) Reset() {
 	*x = EmailThread{}
-	mi := &file_thread_proto_msgTypes[6]
+	mi := &file_v1_email_thread_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1149,7 +1153,7 @@ func (x *EmailThread) String() string {
 func (*EmailThread) ProtoMessage() {}
 
 func (x *EmailThread) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[6]
+	mi := &file_v1_email_thread_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1162,7 +1166,7 @@ func (x *EmailThread) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EmailThread.ProtoReflect.Descriptor instead.
 func (*EmailThread) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{6}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *EmailThread) GetId() int64 {
@@ -1172,7 +1176,7 @@ func (x *EmailThread) GetId() int64 {
 	return 0
 }
 
-func (x *EmailThread) GetProfile() *Lookup {
+func (x *EmailThread) GetProfile() *email.Lookup {
 	if x != nil {
 		return x.Profile
 	}
@@ -1256,14 +1260,14 @@ func (x *EmailThread) GetPostponedUntil() int64 {
 	return 0
 }
 
-func (x *EmailThread) GetCurrentUser() *Lookup {
+func (x *EmailThread) GetCurrentUser() *email.Lookup {
 	if x != nil {
 		return x.CurrentUser
 	}
 	return nil
 }
 
-func (x *EmailThread) GetLastHandledUser() *Lookup {
+func (x *EmailThread) GetLastHandledUser() *email.Lookup {
 	if x != nil {
 		return x.LastHandledUser
 	}
@@ -1330,8 +1334,8 @@ type ListEmailThreadsRequest struct {
 	// created_at, updated_at, status_changed_at. Defaults to "-last_message_at".
 	Sort string `protobuf:"bytes,3,opt,name=sort,proto3" json:"sort,omitempty"`
 	// Unspecified is ALL.
-	Assignment EmailThreadAssignment `protobuf:"varint,4,opt,name=assignment,proto3,enum=webitel.email.EmailThreadAssignment" json:"assignment,omitempty"`
-	Status     []EmailThreadStatus   `protobuf:"varint,5,rep,packed,name=status,proto3,enum=webitel.email.EmailThreadStatus" json:"status,omitempty"`
+	Assignment EmailThreadAssignment `protobuf:"varint,4,opt,name=assignment,proto3,enum=webitel.email.v1.EmailThreadAssignment" json:"assignment,omitempty"`
+	Status     []EmailThreadStatus   `protobuf:"varint,5,rep,packed,name=status,proto3,enum=webitel.email.v1.EmailThreadStatus" json:"status,omitempty"`
 	ProfileId  []int64               `protobuf:"varint,6,rep,packed,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
 	// 0 is any contact.
 	ContactId     int64 `protobuf:"varint,7,opt,name=contact_id,json=contactId,proto3" json:"contact_id,omitempty"`
@@ -1341,7 +1345,7 @@ type ListEmailThreadsRequest struct {
 
 func (x *ListEmailThreadsRequest) Reset() {
 	*x = ListEmailThreadsRequest{}
-	mi := &file_thread_proto_msgTypes[7]
+	mi := &file_v1_email_thread_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1353,7 +1357,7 @@ func (x *ListEmailThreadsRequest) String() string {
 func (*ListEmailThreadsRequest) ProtoMessage() {}
 
 func (x *ListEmailThreadsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[7]
+	mi := &file_v1_email_thread_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1366,7 +1370,7 @@ func (x *ListEmailThreadsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEmailThreadsRequest.ProtoReflect.Descriptor instead.
 func (*ListEmailThreadsRequest) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{7}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ListEmailThreadsRequest) GetPage() int32 {
@@ -1418,8 +1422,8 @@ func (x *ListEmailThreadsRequest) GetContactId() int64 {
 	return 0
 }
 
-// EmailThreadList is a page of conversations.
-type EmailThreadList struct {
+// Page of conversations.
+type ListEmailThreadsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Items         []*EmailThread         `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
 	Next          bool                   `protobuf:"varint,2,opt,name=next,proto3" json:"next,omitempty"`
@@ -1427,21 +1431,21 @@ type EmailThreadList struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *EmailThreadList) Reset() {
-	*x = EmailThreadList{}
-	mi := &file_thread_proto_msgTypes[8]
+func (x *ListEmailThreadsResponse) Reset() {
+	*x = ListEmailThreadsResponse{}
+	mi := &file_v1_email_thread_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *EmailThreadList) String() string {
+func (x *ListEmailThreadsResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*EmailThreadList) ProtoMessage() {}
+func (*ListEmailThreadsResponse) ProtoMessage() {}
 
-func (x *EmailThreadList) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[8]
+func (x *ListEmailThreadsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_email_thread_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1452,48 +1456,48 @@ func (x *EmailThreadList) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use EmailThreadList.ProtoReflect.Descriptor instead.
-func (*EmailThreadList) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{8}
+// Deprecated: Use ListEmailThreadsResponse.ProtoReflect.Descriptor instead.
+func (*ListEmailThreadsResponse) Descriptor() ([]byte, []int) {
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{8}
 }
 
-func (x *EmailThreadList) GetItems() []*EmailThread {
+func (x *ListEmailThreadsResponse) GetItems() []*EmailThread {
 	if x != nil {
 		return x.Items
 	}
 	return nil
 }
 
-func (x *EmailThreadList) GetNext() bool {
+func (x *ListEmailThreadsResponse) GetNext() bool {
 	if x != nil {
 		return x.Next
 	}
 	return false
 }
 
-// LocateEmailThreadRequest selects a conversation.
-type LocateEmailThreadRequest struct {
+// GetEmailThreadRequest selects a conversation.
+type GetEmailThreadRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ThreadId      int64                  `protobuf:"varint,1,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *LocateEmailThreadRequest) Reset() {
-	*x = LocateEmailThreadRequest{}
-	mi := &file_thread_proto_msgTypes[9]
+func (x *GetEmailThreadRequest) Reset() {
+	*x = GetEmailThreadRequest{}
+	mi := &file_v1_email_thread_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *LocateEmailThreadRequest) String() string {
+func (x *GetEmailThreadRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*LocateEmailThreadRequest) ProtoMessage() {}
+func (*GetEmailThreadRequest) ProtoMessage() {}
 
-func (x *LocateEmailThreadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[9]
+func (x *GetEmailThreadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_email_thread_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1504,16 +1508,61 @@ func (x *LocateEmailThreadRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use LocateEmailThreadRequest.ProtoReflect.Descriptor instead.
-func (*LocateEmailThreadRequest) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{9}
+// Deprecated: Use GetEmailThreadRequest.ProtoReflect.Descriptor instead.
+func (*GetEmailThreadRequest) Descriptor() ([]byte, []int) {
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{9}
 }
 
-func (x *LocateEmailThreadRequest) GetThreadId() int64 {
+func (x *GetEmailThreadRequest) GetThreadId() int64 {
 	if x != nil {
 		return x.ThreadId
 	}
 	return 0
+}
+
+// Conversation visible to the caller.
+type GetEmailThreadResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EmailThread   *EmailThread           `protobuf:"bytes,1,opt,name=email_thread,json=emailThread,proto3" json:"email_thread,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetEmailThreadResponse) Reset() {
+	*x = GetEmailThreadResponse{}
+	mi := &file_v1_email_thread_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetEmailThreadResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetEmailThreadResponse) ProtoMessage() {}
+
+func (x *GetEmailThreadResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_email_thread_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetEmailThreadResponse.ProtoReflect.Descriptor instead.
+func (*GetEmailThreadResponse) Descriptor() ([]byte, []int) {
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *GetEmailThreadResponse) GetEmailThread() *EmailThread {
+	if x != nil {
+		return x.EmailThread
+	}
+	return nil
 }
 
 // EmailBounce describes a delivery failure report.
@@ -1529,7 +1578,7 @@ type EmailBounce struct {
 
 func (x *EmailBounce) Reset() {
 	*x = EmailBounce{}
-	mi := &file_thread_proto_msgTypes[10]
+	mi := &file_v1_email_thread_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1541,7 +1590,7 @@ func (x *EmailBounce) String() string {
 func (*EmailBounce) ProtoMessage() {}
 
 func (x *EmailBounce) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[10]
+	mi := &file_v1_email_thread_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1554,7 +1603,7 @@ func (x *EmailBounce) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EmailBounce.ProtoReflect.Descriptor instead.
 func (*EmailBounce) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{10}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *EmailBounce) GetOriginalMessageId() string {
@@ -1593,18 +1642,18 @@ type EmailAttachment struct {
 	FileName    string                     `protobuf:"bytes,2,opt,name=file_name,json=fileName,proto3" json:"file_name,omitempty"`
 	MimeType    string                     `protobuf:"bytes,3,opt,name=mime_type,json=mimeType,proto3" json:"mime_type,omitempty"`
 	Size        int64                      `protobuf:"varint,4,opt,name=size,proto3" json:"size,omitempty"`
-	Disposition EmailAttachmentDisposition `protobuf:"varint,5,opt,name=disposition,proto3,enum=webitel.email.EmailAttachmentDisposition" json:"disposition,omitempty"`
+	Disposition EmailAttachmentDisposition `protobuf:"varint,5,opt,name=disposition,proto3,enum=webitel.email.v1.EmailAttachmentDisposition" json:"disposition,omitempty"`
 	// Set only for inline parts.
 	ContentId     string                       `protobuf:"bytes,6,opt,name=content_id,json=contentId,proto3" json:"content_id,omitempty"`
-	State         EmailAttachmentState         `protobuf:"varint,7,opt,name=state,proto3,enum=webitel.email.EmailAttachmentState" json:"state,omitempty"`
-	SkippedReason EmailAttachmentSkippedReason `protobuf:"varint,8,opt,name=skipped_reason,json=skippedReason,proto3,enum=webitel.email.EmailAttachmentSkippedReason" json:"skipped_reason,omitempty"`
+	State         EmailAttachmentState         `protobuf:"varint,7,opt,name=state,proto3,enum=webitel.email.v1.EmailAttachmentState" json:"state,omitempty"`
+	SkippedReason EmailAttachmentSkippedReason `protobuf:"varint,8,opt,name=skipped_reason,json=skippedReason,proto3,enum=webitel.email.v1.EmailAttachmentSkippedReason" json:"skipped_reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *EmailAttachment) Reset() {
 	*x = EmailAttachment{}
-	mi := &file_thread_proto_msgTypes[11]
+	mi := &file_v1_email_thread_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1616,7 +1665,7 @@ func (x *EmailAttachment) String() string {
 func (*EmailAttachment) ProtoMessage() {}
 
 func (x *EmailAttachment) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[11]
+	mi := &file_v1_email_thread_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1629,7 +1678,7 @@ func (x *EmailAttachment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EmailAttachment.ProtoReflect.Descriptor instead.
 func (*EmailAttachment) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{11}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *EmailAttachment) GetId() int64 {
@@ -1694,8 +1743,8 @@ type EmailMessage struct {
 	Id        int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	ThreadId  int64                  `protobuf:"varint,2,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
 	ProfileId int64                  `protobuf:"varint,3,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
-	Direction EmailMessageDirection  `protobuf:"varint,4,opt,name=direction,proto3,enum=webitel.email.EmailMessageDirection" json:"direction,omitempty"`
-	Kind      EmailMessageKind       `protobuf:"varint,5,opt,name=kind,proto3,enum=webitel.email.EmailMessageKind" json:"kind,omitempty"`
+	Direction EmailMessageDirection  `protobuf:"varint,4,opt,name=direction,proto3,enum=webitel.email.v1.EmailMessageDirection" json:"direction,omitempty"`
+	Kind      EmailMessageKind       `protobuf:"varint,5,opt,name=kind,proto3,enum=webitel.email.v1.EmailMessageKind" json:"kind,omitempty"`
 	// RFC 5322 Message-ID and In-Reply-To.
 	InternetMessageId string `protobuf:"bytes,6,opt,name=internet_message_id,json=internetMessageId,proto3" json:"internet_message_id,omitempty"`
 	InReplyTo         string `protobuf:"bytes,7,opt,name=in_reply_to,json=inReplyTo,proto3" json:"in_reply_to,omitempty"`
@@ -1714,14 +1763,14 @@ type EmailMessage struct {
 	// Sanitized HTML; the stored original is never returned.
 	BodyHtml             string                   `protobuf:"bytes,17,opt,name=body_html,json=bodyHtml,proto3" json:"body_html,omitempty"`
 	RemoteContentBlocked bool                     `protobuf:"varint,18,opt,name=remote_content_blocked,json=remoteContentBlocked,proto3" json:"remote_content_blocked,omitempty"`
-	InlineContentStatus  EmailInlineContentStatus `protobuf:"varint,19,opt,name=inline_content_status,json=inlineContentStatus,proto3,enum=webitel.email.EmailInlineContentStatus" json:"inline_content_status,omitempty"`
+	InlineContentStatus  EmailInlineContentStatus `protobuf:"varint,19,opt,name=inline_content_status,json=inlineContentStatus,proto3,enum=webitel.email.v1.EmailInlineContentStatus" json:"inline_content_status,omitempty"`
 	Bounce               *EmailBounce             `protobuf:"bytes,20,opt,name=bounce,proto3" json:"bounce,omitempty"`
 	Attachments          []*EmailAttachment       `protobuf:"bytes,21,rep,name=attachments,proto3" json:"attachments,omitempty"`
 	// Set for an outbound email only.
-	Author            *Lookup             `protobuf:"bytes,22,opt,name=author,proto3" json:"author,omitempty"`
+	Author            *email.Lookup       `protobuf:"bytes,22,opt,name=author,proto3" json:"author,omitempty"`
 	Bcc               []*EmailAddress     `protobuf:"bytes,23,rep,name=bcc,proto3" json:"bcc,omitempty"`
-	DeliveryStatus    EmailDeliveryStatus `protobuf:"varint,24,opt,name=delivery_status,json=deliveryStatus,proto3,enum=webitel.email.EmailDeliveryStatus" json:"delivery_status,omitempty"`
-	DeliveryErrorCode EmailDeliveryError  `protobuf:"varint,25,opt,name=delivery_error_code,json=deliveryErrorCode,proto3,enum=webitel.email.EmailDeliveryError" json:"delivery_error_code,omitempty"`
+	DeliveryStatus    EmailDeliveryStatus `protobuf:"varint,24,opt,name=delivery_status,json=deliveryStatus,proto3,enum=webitel.email.v1.EmailDeliveryStatus" json:"delivery_status,omitempty"`
+	DeliveryErrorCode EmailDeliveryError  `protobuf:"varint,25,opt,name=delivery_error_code,json=deliveryErrorCode,proto3,enum=webitel.email.v1.EmailDeliveryError" json:"delivery_error_code,omitempty"`
 	// Short text chosen by the code; never the raw SMTP reply.
 	DeliveryError string `protobuf:"bytes,26,opt,name=delivery_error,json=deliveryError,proto3" json:"delivery_error,omitempty"`
 	// Unix milliseconds of the SMTP acceptance.
@@ -1732,7 +1781,7 @@ type EmailMessage struct {
 
 func (x *EmailMessage) Reset() {
 	*x = EmailMessage{}
-	mi := &file_thread_proto_msgTypes[12]
+	mi := &file_v1_email_thread_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1744,7 +1793,7 @@ func (x *EmailMessage) String() string {
 func (*EmailMessage) ProtoMessage() {}
 
 func (x *EmailMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[12]
+	mi := &file_v1_email_thread_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1757,7 +1806,7 @@ func (x *EmailMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EmailMessage.ProtoReflect.Descriptor instead.
 func (*EmailMessage) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{12}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *EmailMessage) GetId() int64 {
@@ -1907,7 +1956,7 @@ func (x *EmailMessage) GetAttachments() []*EmailAttachment {
 	return nil
 }
 
-func (x *EmailMessage) GetAuthor() *Lookup {
+func (x *EmailMessage) GetAuthor() *email.Lookup {
 	if x != nil {
 		return x.Author
 	}
@@ -1956,14 +2005,14 @@ type ListEmailThreadMessagesRequest struct {
 	Size     int32                  `protobuf:"varint,2,opt,name=size,proto3" json:"size,omitempty"`
 	// Opaque cursor from a previous page with the same order; empty for the first.
 	Cursor        string            `protobuf:"bytes,3,opt,name=cursor,proto3" json:"cursor,omitempty"`
-	Order         EmailMessageOrder `protobuf:"varint,4,opt,name=order,proto3,enum=webitel.email.EmailMessageOrder" json:"order,omitempty"`
+	Order         EmailMessageOrder `protobuf:"varint,4,opt,name=order,proto3,enum=webitel.email.v1.EmailMessageOrder" json:"order,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListEmailThreadMessagesRequest) Reset() {
 	*x = ListEmailThreadMessagesRequest{}
-	mi := &file_thread_proto_msgTypes[13]
+	mi := &file_v1_email_thread_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1975,7 +2024,7 @@ func (x *ListEmailThreadMessagesRequest) String() string {
 func (*ListEmailThreadMessagesRequest) ProtoMessage() {}
 
 func (x *ListEmailThreadMessagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[13]
+	mi := &file_v1_email_thread_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1988,7 +2037,7 @@ func (x *ListEmailThreadMessagesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEmailThreadMessagesRequest.ProtoReflect.Descriptor instead.
 func (*ListEmailThreadMessagesRequest) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{13}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ListEmailThreadMessagesRequest) GetThreadId() int64 {
@@ -2019,9 +2068,9 @@ func (x *ListEmailThreadMessagesRequest) GetOrder() EmailMessageOrder {
 	return EmailMessageOrder_EMAIL_MESSAGE_ORDER_UNSPECIFIED
 }
 
-// EmailMessageList is a page of emails. Pages never repeat an email; one completed
-// later with an earlier time shows up when read again from the start.
-type EmailMessageList struct {
+// Page of emails. Pages never repeat an email; one completed later with an
+// earlier time shows up when read again from the start.
+type ListEmailThreadMessagesResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Items         []*EmailMessage        `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
 	Next          bool                   `protobuf:"varint,2,opt,name=next,proto3" json:"next,omitempty"`
@@ -2030,21 +2079,21 @@ type EmailMessageList struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *EmailMessageList) Reset() {
-	*x = EmailMessageList{}
-	mi := &file_thread_proto_msgTypes[14]
+func (x *ListEmailThreadMessagesResponse) Reset() {
+	*x = ListEmailThreadMessagesResponse{}
+	mi := &file_v1_email_thread_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *EmailMessageList) String() string {
+func (x *ListEmailThreadMessagesResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*EmailMessageList) ProtoMessage() {}
+func (*ListEmailThreadMessagesResponse) ProtoMessage() {}
 
-func (x *EmailMessageList) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[14]
+func (x *ListEmailThreadMessagesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_email_thread_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2055,34 +2104,34 @@ func (x *EmailMessageList) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use EmailMessageList.ProtoReflect.Descriptor instead.
-func (*EmailMessageList) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{14}
+// Deprecated: Use ListEmailThreadMessagesResponse.ProtoReflect.Descriptor instead.
+func (*ListEmailThreadMessagesResponse) Descriptor() ([]byte, []int) {
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{15}
 }
 
-func (x *EmailMessageList) GetItems() []*EmailMessage {
+func (x *ListEmailThreadMessagesResponse) GetItems() []*EmailMessage {
 	if x != nil {
 		return x.Items
 	}
 	return nil
 }
 
-func (x *EmailMessageList) GetNext() bool {
+func (x *ListEmailThreadMessagesResponse) GetNext() bool {
 	if x != nil {
 		return x.Next
 	}
 	return false
 }
 
-func (x *EmailMessageList) GetNextCursor() string {
+func (x *ListEmailThreadMessagesResponse) GetNextCursor() string {
 	if x != nil {
 		return x.NextCursor
 	}
 	return ""
 }
 
-// LocateEmailThreadMessageRequest selects one email of a conversation.
-type LocateEmailThreadMessageRequest struct {
+// GetEmailThreadMessageRequest selects one email of a conversation.
+type GetEmailThreadMessageRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ThreadId      int64                  `protobuf:"varint,1,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
 	MessageId     int64                  `protobuf:"varint,2,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
@@ -2090,21 +2139,21 @@ type LocateEmailThreadMessageRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *LocateEmailThreadMessageRequest) Reset() {
-	*x = LocateEmailThreadMessageRequest{}
-	mi := &file_thread_proto_msgTypes[15]
+func (x *GetEmailThreadMessageRequest) Reset() {
+	*x = GetEmailThreadMessageRequest{}
+	mi := &file_v1_email_thread_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *LocateEmailThreadMessageRequest) String() string {
+func (x *GetEmailThreadMessageRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*LocateEmailThreadMessageRequest) ProtoMessage() {}
+func (*GetEmailThreadMessageRequest) ProtoMessage() {}
 
-func (x *LocateEmailThreadMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[15]
+func (x *GetEmailThreadMessageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_email_thread_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2115,23 +2164,68 @@ func (x *LocateEmailThreadMessageRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use LocateEmailThreadMessageRequest.ProtoReflect.Descriptor instead.
-func (*LocateEmailThreadMessageRequest) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{15}
+// Deprecated: Use GetEmailThreadMessageRequest.ProtoReflect.Descriptor instead.
+func (*GetEmailThreadMessageRequest) Descriptor() ([]byte, []int) {
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{16}
 }
 
-func (x *LocateEmailThreadMessageRequest) GetThreadId() int64 {
+func (x *GetEmailThreadMessageRequest) GetThreadId() int64 {
 	if x != nil {
 		return x.ThreadId
 	}
 	return 0
 }
 
-func (x *LocateEmailThreadMessageRequest) GetMessageId() int64 {
+func (x *GetEmailThreadMessageRequest) GetMessageId() int64 {
 	if x != nil {
 		return x.MessageId
 	}
 	return 0
+}
+
+// Complete email of a visible conversation.
+type GetEmailThreadMessageResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EmailMessage  *EmailMessage          `protobuf:"bytes,1,opt,name=email_message,json=emailMessage,proto3" json:"email_message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetEmailThreadMessageResponse) Reset() {
+	*x = GetEmailThreadMessageResponse{}
+	mi := &file_v1_email_thread_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetEmailThreadMessageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetEmailThreadMessageResponse) ProtoMessage() {}
+
+func (x *GetEmailThreadMessageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_email_thread_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetEmailThreadMessageResponse.ProtoReflect.Descriptor instead.
+func (*GetEmailThreadMessageResponse) Descriptor() ([]byte, []int) {
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *GetEmailThreadMessageResponse) GetEmailMessage() *EmailMessage {
+	if x != nil {
+		return x.EmailMessage
+	}
+	return nil
 }
 
 // GetEmailAttachmentLinkRequest selects one stored attachment of an email.
@@ -2146,7 +2240,7 @@ type GetEmailAttachmentLinkRequest struct {
 
 func (x *GetEmailAttachmentLinkRequest) Reset() {
 	*x = GetEmailAttachmentLinkRequest{}
-	mi := &file_thread_proto_msgTypes[16]
+	mi := &file_v1_email_thread_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2158,7 +2252,7 @@ func (x *GetEmailAttachmentLinkRequest) String() string {
 func (*GetEmailAttachmentLinkRequest) ProtoMessage() {}
 
 func (x *GetEmailAttachmentLinkRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[16]
+	mi := &file_v1_email_thread_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2171,7 +2265,7 @@ func (x *GetEmailAttachmentLinkRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetEmailAttachmentLinkRequest.ProtoReflect.Descriptor instead.
 func (*GetEmailAttachmentLinkRequest) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{16}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GetEmailAttachmentLinkRequest) GetThreadId() int64 {
@@ -2207,7 +2301,7 @@ type GetEmailAttachmentLinkResponse struct {
 
 func (x *GetEmailAttachmentLinkResponse) Reset() {
 	*x = GetEmailAttachmentLinkResponse{}
-	mi := &file_thread_proto_msgTypes[17]
+	mi := &file_v1_email_thread_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2219,7 +2313,7 @@ func (x *GetEmailAttachmentLinkResponse) String() string {
 func (*GetEmailAttachmentLinkResponse) ProtoMessage() {}
 
 func (x *GetEmailAttachmentLinkResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[17]
+	mi := &file_v1_email_thread_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2232,7 +2326,7 @@ func (x *GetEmailAttachmentLinkResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetEmailAttachmentLinkResponse.ProtoReflect.Descriptor instead.
 func (*GetEmailAttachmentLinkResponse) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{17}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GetEmailAttachmentLinkResponse) GetUrl() string {
@@ -2263,7 +2357,7 @@ type ListEmailThreadActionsRequest struct {
 
 func (x *ListEmailThreadActionsRequest) Reset() {
 	*x = ListEmailThreadActionsRequest{}
-	mi := &file_thread_proto_msgTypes[18]
+	mi := &file_v1_email_thread_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2275,7 +2369,7 @@ func (x *ListEmailThreadActionsRequest) String() string {
 func (*ListEmailThreadActionsRequest) ProtoMessage() {}
 
 func (x *ListEmailThreadActionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[18]
+	mi := &file_v1_email_thread_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2288,7 +2382,7 @@ func (x *ListEmailThreadActionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEmailThreadActionsRequest.ProtoReflect.Descriptor instead.
 func (*ListEmailThreadActionsRequest) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{18}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ListEmailThreadActionsRequest) GetThreadId() int64 {
@@ -2327,13 +2421,13 @@ type EmailThreadAction struct {
 	// engine, flow or system.
 	Source string `protobuf:"bytes,6,opt,name=source,proto3" json:"source,omitempty"`
 	// The operator who sent the command; empty for flow and system.
-	Actor *Lookup `protobuf:"bytes,7,opt,name=actor,proto3" json:"actor,omitempty"`
+	Actor *email.Lookup `protobuf:"bytes,7,opt,name=actor,proto3" json:"actor,omitempty"`
 	// The user of the agent of the attempt after the action.
-	Agent   *Lookup `protobuf:"bytes,8,opt,name=agent,proto3" json:"agent,omitempty"`
-	QueueId int64   `protobuf:"varint,9,opt,name=queue_id,json=queueId,proto3" json:"queue_id,omitempty"`
+	Agent   *email.Lookup `protobuf:"bytes,8,opt,name=agent,proto3" json:"agent,omitempty"`
+	QueueId int64         `protobuf:"varint,9,opt,name=queue_id,json=queueId,proto3" json:"queue_id,omitempty"`
 	// Set only for a transfer, one of the two.
-	TransferToQueueId int64   `protobuf:"varint,10,opt,name=transfer_to_queue_id,json=transferToQueueId,proto3" json:"transfer_to_queue_id,omitempty"`
-	TransferToUser    *Lookup `protobuf:"bytes,11,opt,name=transfer_to_user,json=transferToUser,proto3" json:"transfer_to_user,omitempty"`
+	TransferToQueueId int64         `protobuf:"varint,10,opt,name=transfer_to_queue_id,json=transferToQueueId,proto3" json:"transfer_to_queue_id,omitempty"`
+	TransferToUser    *email.Lookup `protobuf:"bytes,11,opt,name=transfer_to_user,json=transferToUser,proto3" json:"transfer_to_user,omitempty"`
 	// Plain text: the reason of a return or the comment of a transfer.
 	Comment       string `protobuf:"bytes,12,opt,name=comment,proto3" json:"comment,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2342,7 +2436,7 @@ type EmailThreadAction struct {
 
 func (x *EmailThreadAction) Reset() {
 	*x = EmailThreadAction{}
-	mi := &file_thread_proto_msgTypes[19]
+	mi := &file_v1_email_thread_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2354,7 +2448,7 @@ func (x *EmailThreadAction) String() string {
 func (*EmailThreadAction) ProtoMessage() {}
 
 func (x *EmailThreadAction) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[19]
+	mi := &file_v1_email_thread_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2367,7 +2461,7 @@ func (x *EmailThreadAction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EmailThreadAction.ProtoReflect.Descriptor instead.
 func (*EmailThreadAction) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{19}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *EmailThreadAction) GetProjectionVersion() int64 {
@@ -2412,14 +2506,14 @@ func (x *EmailThreadAction) GetSource() string {
 	return ""
 }
 
-func (x *EmailThreadAction) GetActor() *Lookup {
+func (x *EmailThreadAction) GetActor() *email.Lookup {
 	if x != nil {
 		return x.Actor
 	}
 	return nil
 }
 
-func (x *EmailThreadAction) GetAgent() *Lookup {
+func (x *EmailThreadAction) GetAgent() *email.Lookup {
 	if x != nil {
 		return x.Agent
 	}
@@ -2440,7 +2534,7 @@ func (x *EmailThreadAction) GetTransferToQueueId() int64 {
 	return 0
 }
 
-func (x *EmailThreadAction) GetTransferToUser() *Lookup {
+func (x *EmailThreadAction) GetTransferToUser() *email.Lookup {
 	if x != nil {
 		return x.TransferToUser
 	}
@@ -2454,8 +2548,8 @@ func (x *EmailThreadAction) GetComment() string {
 	return ""
 }
 
-// EmailThreadActionList is a page of actions.
-type EmailThreadActionList struct {
+// Page of actions.
+type ListEmailThreadActionsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Items         []*EmailThreadAction   `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
 	Next          bool                   `protobuf:"varint,2,opt,name=next,proto3" json:"next,omitempty"`
@@ -2464,21 +2558,21 @@ type EmailThreadActionList struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *EmailThreadActionList) Reset() {
-	*x = EmailThreadActionList{}
-	mi := &file_thread_proto_msgTypes[20]
+func (x *ListEmailThreadActionsResponse) Reset() {
+	*x = ListEmailThreadActionsResponse{}
+	mi := &file_v1_email_thread_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *EmailThreadActionList) String() string {
+func (x *ListEmailThreadActionsResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*EmailThreadActionList) ProtoMessage() {}
+func (*ListEmailThreadActionsResponse) ProtoMessage() {}
 
-func (x *EmailThreadActionList) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[20]
+func (x *ListEmailThreadActionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_email_thread_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2489,26 +2583,26 @@ func (x *EmailThreadActionList) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use EmailThreadActionList.ProtoReflect.Descriptor instead.
-func (*EmailThreadActionList) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{20}
+// Deprecated: Use ListEmailThreadActionsResponse.ProtoReflect.Descriptor instead.
+func (*ListEmailThreadActionsResponse) Descriptor() ([]byte, []int) {
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{22}
 }
 
-func (x *EmailThreadActionList) GetItems() []*EmailThreadAction {
+func (x *ListEmailThreadActionsResponse) GetItems() []*EmailThreadAction {
 	if x != nil {
 		return x.Items
 	}
 	return nil
 }
 
-func (x *EmailThreadActionList) GetNext() bool {
+func (x *ListEmailThreadActionsResponse) GetNext() bool {
 	if x != nil {
 		return x.Next
 	}
 	return false
 }
 
-func (x *EmailThreadActionList) GetNextCursor() string {
+func (x *ListEmailThreadActionsResponse) GetNextCursor() string {
 	if x != nil {
 		return x.NextCursor
 	}
@@ -2536,7 +2630,7 @@ type InputEmailMessage struct {
 
 func (x *InputEmailMessage) Reset() {
 	*x = InputEmailMessage{}
-	mi := &file_thread_proto_msgTypes[21]
+	mi := &file_v1_email_thread_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2548,7 +2642,7 @@ func (x *InputEmailMessage) String() string {
 func (*InputEmailMessage) ProtoMessage() {}
 
 func (x *InputEmailMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[21]
+	mi := &file_v1_email_thread_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2561,7 +2655,7 @@ func (x *InputEmailMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InputEmailMessage.ProtoReflect.Descriptor instead.
 func (*InputEmailMessage) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{21}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *InputEmailMessage) GetTo() []*EmailAddress {
@@ -2631,7 +2725,7 @@ type SendEmailReplyRequest struct {
 
 func (x *SendEmailReplyRequest) Reset() {
 	*x = SendEmailReplyRequest{}
-	mi := &file_thread_proto_msgTypes[22]
+	mi := &file_v1_email_thread_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2643,7 +2737,7 @@ func (x *SendEmailReplyRequest) String() string {
 func (*SendEmailReplyRequest) ProtoMessage() {}
 
 func (x *SendEmailReplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[22]
+	mi := &file_v1_email_thread_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2656,7 +2750,7 @@ func (x *SendEmailReplyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendEmailReplyRequest.ProtoReflect.Descriptor instead.
 func (*SendEmailReplyRequest) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{22}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *SendEmailReplyRequest) GetThreadId() int64 {
@@ -2701,13 +2795,58 @@ func (x *SendEmailReplyRequest) GetMessage() *InputEmailMessage {
 	return nil
 }
 
+// Email added to the conversation.
+type SendEmailReplyResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EmailMessage  *EmailMessage          `protobuf:"bytes,1,opt,name=email_message,json=emailMessage,proto3" json:"email_message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SendEmailReplyResponse) Reset() {
+	*x = SendEmailReplyResponse{}
+	mi := &file_v1_email_thread_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendEmailReplyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendEmailReplyResponse) ProtoMessage() {}
+
+func (x *SendEmailReplyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_email_thread_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendEmailReplyResponse.ProtoReflect.Descriptor instead.
+func (*SendEmailReplyResponse) Descriptor() ([]byte, []int) {
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *SendEmailReplyResponse) GetEmailMessage() *EmailMessage {
+	if x != nil {
+		return x.EmailMessage
+	}
+	return nil
+}
+
 // CreateEmailThreadRequest is a new outbound email.
 type CreateEmailThreadRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Client UUID; the same intent keeps the same id.
 	RequestId     string             `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	ProfileId     int64              `protobuf:"varint,2,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
-	ContactMode   EmailContactMode   `protobuf:"varint,3,opt,name=contact_mode,json=contactMode,proto3,enum=webitel.email.EmailContactMode" json:"contact_mode,omitempty"`
+	ContactMode   EmailContactMode   `protobuf:"varint,3,opt,name=contact_mode,json=contactMode,proto3,enum=webitel.email.v1.EmailContactMode" json:"contact_mode,omitempty"`
 	ContactId     int64              `protobuf:"varint,4,opt,name=contact_id,json=contactId,proto3" json:"contact_id,omitempty"`
 	Message       *InputEmailMessage `protobuf:"bytes,5,opt,name=message,proto3" json:"message,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2716,7 +2855,7 @@ type CreateEmailThreadRequest struct {
 
 func (x *CreateEmailThreadRequest) Reset() {
 	*x = CreateEmailThreadRequest{}
-	mi := &file_thread_proto_msgTypes[23]
+	mi := &file_v1_email_thread_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2728,7 +2867,7 @@ func (x *CreateEmailThreadRequest) String() string {
 func (*CreateEmailThreadRequest) ProtoMessage() {}
 
 func (x *CreateEmailThreadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[23]
+	mi := &file_v1_email_thread_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2741,7 +2880,7 @@ func (x *CreateEmailThreadRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateEmailThreadRequest.ProtoReflect.Descriptor instead.
 func (*CreateEmailThreadRequest) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{23}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *CreateEmailThreadRequest) GetRequestId() string {
@@ -2790,7 +2929,7 @@ type CreateEmailThreadResponse struct {
 
 func (x *CreateEmailThreadResponse) Reset() {
 	*x = CreateEmailThreadResponse{}
-	mi := &file_thread_proto_msgTypes[24]
+	mi := &file_v1_email_thread_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2802,7 +2941,7 @@ func (x *CreateEmailThreadResponse) String() string {
 func (*CreateEmailThreadResponse) ProtoMessage() {}
 
 func (x *CreateEmailThreadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[24]
+	mi := &file_v1_email_thread_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2815,7 +2954,7 @@ func (x *CreateEmailThreadResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateEmailThreadResponse.ProtoReflect.Descriptor instead.
 func (*CreateEmailThreadResponse) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{24}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *CreateEmailThreadResponse) GetThread() *EmailThread {
@@ -2841,7 +2980,7 @@ type ListEmailSenderProfilesRequest struct {
 
 func (x *ListEmailSenderProfilesRequest) Reset() {
 	*x = ListEmailSenderProfilesRequest{}
-	mi := &file_thread_proto_msgTypes[25]
+	mi := &file_v1_email_thread_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2853,7 +2992,7 @@ func (x *ListEmailSenderProfilesRequest) String() string {
 func (*ListEmailSenderProfilesRequest) ProtoMessage() {}
 
 func (x *ListEmailSenderProfilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[25]
+	mi := &file_v1_email_thread_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2866,7 +3005,7 @@ func (x *ListEmailSenderProfilesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEmailSenderProfilesRequest.ProtoReflect.Descriptor instead.
 func (*ListEmailSenderProfilesRequest) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{25}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{28}
 }
 
 // EmailSenderProfile is a profile a new email may be sent from.
@@ -2884,7 +3023,7 @@ type EmailSenderProfile struct {
 
 func (x *EmailSenderProfile) Reset() {
 	*x = EmailSenderProfile{}
-	mi := &file_thread_proto_msgTypes[26]
+	mi := &file_v1_email_thread_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2896,7 +3035,7 @@ func (x *EmailSenderProfile) String() string {
 func (*EmailSenderProfile) ProtoMessage() {}
 
 func (x *EmailSenderProfile) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[26]
+	mi := &file_v1_email_thread_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2909,7 +3048,7 @@ func (x *EmailSenderProfile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EmailSenderProfile.ProtoReflect.Descriptor instead.
 func (*EmailSenderProfile) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{26}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *EmailSenderProfile) GetId() int64 {
@@ -2947,29 +3086,29 @@ func (x *EmailSenderProfile) GetSignature() string {
 	return ""
 }
 
-// EmailSenderProfileList is the profiles available to the caller.
-type EmailSenderProfileList struct {
+// Profiles available to the caller.
+type ListEmailSenderProfilesResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Items         []*EmailSenderProfile  `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *EmailSenderProfileList) Reset() {
-	*x = EmailSenderProfileList{}
-	mi := &file_thread_proto_msgTypes[27]
+func (x *ListEmailSenderProfilesResponse) Reset() {
+	*x = ListEmailSenderProfilesResponse{}
+	mi := &file_v1_email_thread_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *EmailSenderProfileList) String() string {
+func (x *ListEmailSenderProfilesResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*EmailSenderProfileList) ProtoMessage() {}
+func (*ListEmailSenderProfilesResponse) ProtoMessage() {}
 
-func (x *EmailSenderProfileList) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[27]
+func (x *ListEmailSenderProfilesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_email_thread_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2980,12 +3119,12 @@ func (x *EmailSenderProfileList) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use EmailSenderProfileList.ProtoReflect.Descriptor instead.
-func (*EmailSenderProfileList) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{27}
+// Deprecated: Use ListEmailSenderProfilesResponse.ProtoReflect.Descriptor instead.
+func (*ListEmailSenderProfilesResponse) Descriptor() ([]byte, []int) {
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{30}
 }
 
-func (x *EmailSenderProfileList) GetItems() []*EmailSenderProfile {
+func (x *ListEmailSenderProfilesResponse) GetItems() []*EmailSenderProfile {
 	if x != nil {
 		return x.Items
 	}
@@ -3005,7 +3144,7 @@ type UploadEmailAttachmentRequest struct {
 
 func (x *UploadEmailAttachmentRequest) Reset() {
 	*x = UploadEmailAttachmentRequest{}
-	mi := &file_thread_proto_msgTypes[28]
+	mi := &file_v1_email_thread_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3017,7 +3156,7 @@ func (x *UploadEmailAttachmentRequest) String() string {
 func (*UploadEmailAttachmentRequest) ProtoMessage() {}
 
 func (x *UploadEmailAttachmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[28]
+	mi := &file_v1_email_thread_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3030,7 +3169,7 @@ func (x *UploadEmailAttachmentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadEmailAttachmentRequest.ProtoReflect.Descriptor instead.
 func (*UploadEmailAttachmentRequest) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{28}
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *UploadEmailAttachmentRequest) GetFileName() string {
@@ -3054,8 +3193,8 @@ func (x *UploadEmailAttachmentRequest) GetContent() []byte {
 	return nil
 }
 
-// EmailAttachmentUpload is a stored file the caller may attach once.
-type EmailAttachmentUpload struct {
+// Stored file the caller may attach once.
+type UploadEmailAttachmentResponse struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	Reference string                 `protobuf:"bytes,1,opt,name=reference,proto3" json:"reference,omitempty"`
 	// As stored, after cleanup.
@@ -3068,21 +3207,21 @@ type EmailAttachmentUpload struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *EmailAttachmentUpload) Reset() {
-	*x = EmailAttachmentUpload{}
-	mi := &file_thread_proto_msgTypes[29]
+func (x *UploadEmailAttachmentResponse) Reset() {
+	*x = UploadEmailAttachmentResponse{}
+	mi := &file_v1_email_thread_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *EmailAttachmentUpload) String() string {
+func (x *UploadEmailAttachmentResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*EmailAttachmentUpload) ProtoMessage() {}
+func (*UploadEmailAttachmentResponse) ProtoMessage() {}
 
-func (x *EmailAttachmentUpload) ProtoReflect() protoreflect.Message {
-	mi := &file_thread_proto_msgTypes[29]
+func (x *UploadEmailAttachmentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_email_thread_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3093,75 +3232,75 @@ func (x *EmailAttachmentUpload) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use EmailAttachmentUpload.ProtoReflect.Descriptor instead.
-func (*EmailAttachmentUpload) Descriptor() ([]byte, []int) {
-	return file_thread_proto_rawDescGZIP(), []int{29}
+// Deprecated: Use UploadEmailAttachmentResponse.ProtoReflect.Descriptor instead.
+func (*UploadEmailAttachmentResponse) Descriptor() ([]byte, []int) {
+	return file_v1_email_thread_proto_rawDescGZIP(), []int{32}
 }
 
-func (x *EmailAttachmentUpload) GetReference() string {
+func (x *UploadEmailAttachmentResponse) GetReference() string {
 	if x != nil {
 		return x.Reference
 	}
 	return ""
 }
 
-func (x *EmailAttachmentUpload) GetFileName() string {
+func (x *UploadEmailAttachmentResponse) GetFileName() string {
 	if x != nil {
 		return x.FileName
 	}
 	return ""
 }
 
-func (x *EmailAttachmentUpload) GetMimeType() string {
+func (x *UploadEmailAttachmentResponse) GetMimeType() string {
 	if x != nil {
 		return x.MimeType
 	}
 	return ""
 }
 
-func (x *EmailAttachmentUpload) GetSize() int64 {
+func (x *UploadEmailAttachmentResponse) GetSize() int64 {
 	if x != nil {
 		return x.Size
 	}
 	return 0
 }
 
-func (x *EmailAttachmentUpload) GetExpiresAt() int64 {
+func (x *UploadEmailAttachmentResponse) GetExpiresAt() int64 {
 	if x != nil {
 		return x.ExpiresAt
 	}
 	return 0
 }
 
-var File_thread_proto protoreflect.FileDescriptor
+var File_v1_email_thread_proto protoreflect.FileDescriptor
 
-const file_thread_proto_rawDesc = "" +
+const file_v1_email_thread_proto_rawDesc = "" +
 	"\n" +
-	"\fthread.proto\x12\rwebitel.email\x1a\rgeneral.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1aproto/webitel/option.proto\"[\n" +
-	"\x1dBindEmailThreadContactRequest\x12\x1b\n" +
-	"\tthread_id\x18\x01 \x01(\x03R\bthreadId\x12\x1d\n" +
+	"\x15v1/email_thread.proto\x12\x10webitel.email.v1\x1a\x1bbuf/validate/validate.proto\x1a\rgeneral.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1aproto/webitel/option.proto\"m\n" +
+	"\x1dBindEmailThreadContactRequest\x12$\n" +
+	"\tthread_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\bthreadId\x12&\n" +
 	"\n" +
-	"contact_id\x18\x02 \x01(\x03R\tcontactId\" \n" +
-	"\x1eBindEmailThreadContactResponse\">\n" +
-	"\x1fUnbindEmailThreadContactRequest\x12\x1b\n" +
-	"\tthread_id\x18\x01 \x01(\x03R\bthreadId\"\"\n" +
+	"contact_id\x18\x02 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\tcontactId\" \n" +
+	"\x1eBindEmailThreadContactResponse\"G\n" +
+	"\x1fUnbindEmailThreadContactRequest\x12$\n" +
+	"\tthread_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\bthreadId\"\"\n" +
 	" UnbindEmailThreadContactResponse\"<\n" +
 	"\fEmailAddress\x12\x18\n" +
 	"\aaddress\x18\x01 \x01(\tR\aaddress\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\"\xdd\x01\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"\xe3\x01\n" +
 	"\x12EmailThreadPreview\x12\x1d\n" +
 	"\n" +
-	"message_id\x18\x01 \x01(\x03R\tmessageId\x12B\n" +
-	"\tdirection\x18\x02 \x01(\x0e2$.webitel.email.EmailMessageDirectionR\tdirection\x12/\n" +
-	"\x04from\x18\x03 \x01(\v2\x1b.webitel.email.EmailAddressR\x04from\x12\x12\n" +
+	"message_id\x18\x01 \x01(\x03R\tmessageId\x12E\n" +
+	"\tdirection\x18\x02 \x01(\x0e2'.webitel.email.v1.EmailMessageDirectionR\tdirection\x122\n" +
+	"\x04from\x18\x03 \x01(\v2\x1e.webitel.email.v1.EmailAddressR\x04from\x12\x12\n" +
 	"\x04text\x18\x04 \x01(\tR\x04text\x12\x1f\n" +
 	"\vreceived_at\x18\x05 \x01(\x03R\n" +
-	"receivedAt\"\xed\a\n" +
+	"receivedAt\"\xf9\a\n" +
 	"\vEmailThread\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12)\n" +
 	"\aprofile\x18\x02 \x01(\v2\x0f.general.LookupR\aprofile\x12\x18\n" +
-	"\asubject\x18\x03 \x01(\tR\asubject\x128\n" +
-	"\x06status\x18\x04 \x01(\x0e2 .webitel.email.EmailThreadStatusR\x06status\x12*\n" +
+	"\asubject\x18\x03 \x01(\tR\asubject\x12;\n" +
+	"\x06status\x18\x04 \x01(\x0e2#.webitel.email.v1.EmailThreadStatusR\x06status\x12*\n" +
 	"\x11status_changed_at\x18\x05 \x01(\x03R\x0fstatusChangedAt\x12\x1d\n" +
 	"\n" +
 	"created_at\x18\x06 \x01(\x03R\tcreatedAt\x12\x1d\n" +
@@ -3171,96 +3310,101 @@ const file_thread_proto_rawDesc = "" +
 	"\fcompleted_at\x18\t \x01(\x03R\vcompletedAt\x12\x1d\n" +
 	"\n" +
 	"contact_id\x18\n" +
-	" \x01(\x03R\tcontactId\x12d\n" +
-	"\x18contact_resolution_state\x18\v \x01(\x0e2*.webitel.email.EmailContactResolutionStateR\x16contactResolutionState\x12\x19\n" +
+	" \x01(\x03R\tcontactId\x12g\n" +
+	"\x18contact_resolution_state\x18\v \x01(\x0e2-.webitel.email.v1.EmailContactResolutionStateR\x16contactResolutionState\x12\x19\n" +
 	"\bqueue_id\x18\f \x01(\x03R\aqueueId\x12'\n" +
 	"\x0fpostponed_until\x18\r \x01(\x03R\x0epostponedUntil\x122\n" +
 	"\fcurrent_user\x18\x0e \x01(\v2\x0f.general.LookupR\vcurrentUser\x12;\n" +
-	"\x11last_handled_user\x18\x0f \x01(\v2\x0f.general.LookupR\x0flastHandledUser\x128\n" +
-	"\x06access\x18\x10 \x01(\x0e2 .webitel.email.EmailThreadAccessR\x06access\x12,\n" +
+	"\x11last_handled_user\x18\x0f \x01(\v2\x0f.general.LookupR\x0flastHandledUser\x12;\n" +
+	"\x06access\x18\x10 \x01(\x0e2#.webitel.email.v1.EmailThreadAccessR\x06access\x12,\n" +
 	"\x12current_attempt_id\x18\x11 \x01(\x03R\x10currentAttemptId\x126\n" +
-	"\x17current_attempt_version\x18\x12 \x01(\x03R\x15currentAttemptVersion\x12;\n" +
-	"\apreview\x18\x13 \x01(\v2!.webitel.email.EmailThreadPreviewR\apreview\x12-\n" +
+	"\x17current_attempt_version\x18\x12 \x01(\x03R\x15currentAttemptVersion\x12>\n" +
+	"\apreview\x18\x13 \x01(\v2$.webitel.email.v1.EmailThreadPreviewR\apreview\x12-\n" +
 	"\x12projection_version\x18\x14 \x01(\x03R\x11projectionVersion\x12+\n" +
 	"\x11workspace_version\x18\x15 \x01(\x03R\x10workspaceVersion\x12'\n" +
-	"\x0freply_signature\x18\x16 \x01(\tR\x0ereplySignature\"\x93\x02\n" +
+	"\x0freply_signature\x18\x16 \x01(\tR\x0ereplySignature\"\x99\x02\n" +
 	"\x17ListEmailThreadsRequest\x12\x12\n" +
 	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x12\n" +
 	"\x04size\x18\x02 \x01(\x05R\x04size\x12\x12\n" +
-	"\x04sort\x18\x03 \x01(\tR\x04sort\x12D\n" +
+	"\x04sort\x18\x03 \x01(\tR\x04sort\x12G\n" +
 	"\n" +
-	"assignment\x18\x04 \x01(\x0e2$.webitel.email.EmailThreadAssignmentR\n" +
-	"assignment\x128\n" +
-	"\x06status\x18\x05 \x03(\x0e2 .webitel.email.EmailThreadStatusR\x06status\x12\x1d\n" +
+	"assignment\x18\x04 \x01(\x0e2'.webitel.email.v1.EmailThreadAssignmentR\n" +
+	"assignment\x12;\n" +
+	"\x06status\x18\x05 \x03(\x0e2#.webitel.email.v1.EmailThreadStatusR\x06status\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x06 \x03(\x03R\tprofileId\x12\x1d\n" +
 	"\n" +
-	"contact_id\x18\a \x01(\x03R\tcontactId\"W\n" +
-	"\x0fEmailThreadList\x120\n" +
-	"\x05items\x18\x01 \x03(\v2\x1a.webitel.email.EmailThreadR\x05items\x12\x12\n" +
-	"\x04next\x18\x02 \x01(\bR\x04next\"7\n" +
-	"\x18LocateEmailThreadRequest\x12\x1b\n" +
-	"\tthread_id\x18\x01 \x01(\x03R\bthreadId\"\x9c\x01\n" +
+	"contact_id\x18\a \x01(\x03R\tcontactId\"c\n" +
+	"\x18ListEmailThreadsResponse\x123\n" +
+	"\x05items\x18\x01 \x03(\v2\x1d.webitel.email.v1.EmailThreadR\x05items\x12\x12\n" +
+	"\x04next\x18\x02 \x01(\bR\x04next\"4\n" +
+	"\x15GetEmailThreadRequest\x12\x1b\n" +
+	"\tthread_id\x18\x01 \x01(\x03R\bthreadId\"Z\n" +
+	"\x16GetEmailThreadResponse\x12@\n" +
+	"\femail_thread\x18\x01 \x01(\v2\x1d.webitel.email.v1.EmailThreadR\vemailThread\"\x9c\x01\n" +
 	"\vEmailBounce\x12.\n" +
 	"\x13original_message_id\x18\x01 \x01(\tR\x11originalMessageId\x12\x1c\n" +
 	"\trecipient\x18\x02 \x01(\tR\trecipient\x12\x16\n" +
 	"\x06status\x18\x03 \x01(\tR\x06status\x12'\n" +
-	"\x0fdiagnostic_code\x18\x04 \x01(\tR\x0ediagnosticCode\"\xea\x02\n" +
+	"\x0fdiagnostic_code\x18\x04 \x01(\tR\x0ediagnosticCode\"\xf3\x02\n" +
 	"\x0fEmailAttachment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1b\n" +
 	"\tfile_name\x18\x02 \x01(\tR\bfileName\x12\x1b\n" +
 	"\tmime_type\x18\x03 \x01(\tR\bmimeType\x12\x12\n" +
-	"\x04size\x18\x04 \x01(\x03R\x04size\x12K\n" +
-	"\vdisposition\x18\x05 \x01(\x0e2).webitel.email.EmailAttachmentDispositionR\vdisposition\x12\x1d\n" +
+	"\x04size\x18\x04 \x01(\x03R\x04size\x12N\n" +
+	"\vdisposition\x18\x05 \x01(\x0e2,.webitel.email.v1.EmailAttachmentDispositionR\vdisposition\x12\x1d\n" +
 	"\n" +
-	"content_id\x18\x06 \x01(\tR\tcontentId\x129\n" +
-	"\x05state\x18\a \x01(\x0e2#.webitel.email.EmailAttachmentStateR\x05state\x12R\n" +
-	"\x0eskipped_reason\x18\b \x01(\x0e2+.webitel.email.EmailAttachmentSkippedReasonR\rskippedReason\"\xf4\t\n" +
+	"content_id\x18\x06 \x01(\tR\tcontentId\x12<\n" +
+	"\x05state\x18\a \x01(\x0e2&.webitel.email.v1.EmailAttachmentStateR\x05state\x12U\n" +
+	"\x0eskipped_reason\x18\b \x01(\x0e2..webitel.email.v1.EmailAttachmentSkippedReasonR\rskippedReason\"\x9b\n" +
+	"\n" +
 	"\fEmailMessage\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1b\n" +
 	"\tthread_id\x18\x02 \x01(\x03R\bthreadId\x12\x1d\n" +
 	"\n" +
-	"profile_id\x18\x03 \x01(\x03R\tprofileId\x12B\n" +
-	"\tdirection\x18\x04 \x01(\x0e2$.webitel.email.EmailMessageDirectionR\tdirection\x123\n" +
-	"\x04kind\x18\x05 \x01(\x0e2\x1f.webitel.email.EmailMessageKindR\x04kind\x12.\n" +
+	"profile_id\x18\x03 \x01(\x03R\tprofileId\x12E\n" +
+	"\tdirection\x18\x04 \x01(\x0e2'.webitel.email.v1.EmailMessageDirectionR\tdirection\x126\n" +
+	"\x04kind\x18\x05 \x01(\x0e2\".webitel.email.v1.EmailMessageKindR\x04kind\x12.\n" +
 	"\x13internet_message_id\x18\x06 \x01(\tR\x11internetMessageId\x12\x1e\n" +
 	"\vin_reply_to\x18\a \x01(\tR\tinReplyTo\x12\x18\n" +
-	"\asubject\x18\b \x01(\tR\asubject\x12/\n" +
-	"\x04from\x18\t \x03(\v2\x1b.webitel.email.EmailAddressR\x04from\x123\n" +
+	"\asubject\x18\b \x01(\tR\asubject\x122\n" +
+	"\x04from\x18\t \x03(\v2\x1e.webitel.email.v1.EmailAddressR\x04from\x126\n" +
 	"\x06sender\x18\n" +
-	" \x03(\v2\x1b.webitel.email.EmailAddressR\x06sender\x126\n" +
-	"\breply_to\x18\v \x03(\v2\x1b.webitel.email.EmailAddressR\areplyTo\x12+\n" +
-	"\x02to\x18\f \x03(\v2\x1b.webitel.email.EmailAddressR\x02to\x12+\n" +
-	"\x02cc\x18\r \x03(\v2\x1b.webitel.email.EmailAddressR\x02cc\x12\x17\n" +
+	" \x03(\v2\x1e.webitel.email.v1.EmailAddressR\x06sender\x129\n" +
+	"\breply_to\x18\v \x03(\v2\x1e.webitel.email.v1.EmailAddressR\areplyTo\x12.\n" +
+	"\x02to\x18\f \x03(\v2\x1e.webitel.email.v1.EmailAddressR\x02to\x12.\n" +
+	"\x02cc\x18\r \x03(\v2\x1e.webitel.email.v1.EmailAddressR\x02cc\x12\x17\n" +
 	"\asent_at\x18\x0e \x01(\x03R\x06sentAt\x12\x1f\n" +
 	"\vreceived_at\x18\x0f \x01(\x03R\n" +
 	"receivedAt\x12\x1b\n" +
 	"\tbody_text\x18\x10 \x01(\tR\bbodyText\x12\x1b\n" +
 	"\tbody_html\x18\x11 \x01(\tR\bbodyHtml\x124\n" +
-	"\x16remote_content_blocked\x18\x12 \x01(\bR\x14remoteContentBlocked\x12[\n" +
-	"\x15inline_content_status\x18\x13 \x01(\x0e2'.webitel.email.EmailInlineContentStatusR\x13inlineContentStatus\x122\n" +
-	"\x06bounce\x18\x14 \x01(\v2\x1a.webitel.email.EmailBounceR\x06bounce\x12@\n" +
-	"\vattachments\x18\x15 \x03(\v2\x1e.webitel.email.EmailAttachmentR\vattachments\x12'\n" +
-	"\x06author\x18\x16 \x01(\v2\x0f.general.LookupR\x06author\x12-\n" +
-	"\x03bcc\x18\x17 \x03(\v2\x1b.webitel.email.EmailAddressR\x03bcc\x12K\n" +
-	"\x0fdelivery_status\x18\x18 \x01(\x0e2\".webitel.email.EmailDeliveryStatusR\x0edeliveryStatus\x12Q\n" +
-	"\x13delivery_error_code\x18\x19 \x01(\x0e2!.webitel.email.EmailDeliveryErrorR\x11deliveryErrorCode\x12%\n" +
+	"\x16remote_content_blocked\x18\x12 \x01(\bR\x14remoteContentBlocked\x12^\n" +
+	"\x15inline_content_status\x18\x13 \x01(\x0e2*.webitel.email.v1.EmailInlineContentStatusR\x13inlineContentStatus\x125\n" +
+	"\x06bounce\x18\x14 \x01(\v2\x1d.webitel.email.v1.EmailBounceR\x06bounce\x12C\n" +
+	"\vattachments\x18\x15 \x03(\v2!.webitel.email.v1.EmailAttachmentR\vattachments\x12'\n" +
+	"\x06author\x18\x16 \x01(\v2\x0f.general.LookupR\x06author\x120\n" +
+	"\x03bcc\x18\x17 \x03(\v2\x1e.webitel.email.v1.EmailAddressR\x03bcc\x12N\n" +
+	"\x0fdelivery_status\x18\x18 \x01(\x0e2%.webitel.email.v1.EmailDeliveryStatusR\x0edeliveryStatus\x12T\n" +
+	"\x13delivery_error_code\x18\x19 \x01(\x0e2$.webitel.email.v1.EmailDeliveryErrorR\x11deliveryErrorCode\x12%\n" +
 	"\x0edelivery_error\x18\x1a \x01(\tR\rdeliveryError\x12!\n" +
-	"\fdelivered_at\x18\x1b \x01(\x03R\vdeliveredAt\"\xa1\x01\n" +
+	"\fdelivered_at\x18\x1b \x01(\x03R\vdeliveredAt\"\xa4\x01\n" +
 	"\x1eListEmailThreadMessagesRequest\x12\x1b\n" +
 	"\tthread_id\x18\x01 \x01(\x03R\bthreadId\x12\x12\n" +
 	"\x04size\x18\x02 \x01(\x05R\x04size\x12\x16\n" +
-	"\x06cursor\x18\x03 \x01(\tR\x06cursor\x126\n" +
-	"\x05order\x18\x04 \x01(\x0e2 .webitel.email.EmailMessageOrderR\x05order\"z\n" +
-	"\x10EmailMessageList\x121\n" +
-	"\x05items\x18\x01 \x03(\v2\x1b.webitel.email.EmailMessageR\x05items\x12\x12\n" +
+	"\x06cursor\x18\x03 \x01(\tR\x06cursor\x129\n" +
+	"\x05order\x18\x04 \x01(\x0e2#.webitel.email.v1.EmailMessageOrderR\x05order\"\x8c\x01\n" +
+	"\x1fListEmailThreadMessagesResponse\x124\n" +
+	"\x05items\x18\x01 \x03(\v2\x1e.webitel.email.v1.EmailMessageR\x05items\x12\x12\n" +
 	"\x04next\x18\x02 \x01(\bR\x04next\x12\x1f\n" +
 	"\vnext_cursor\x18\x03 \x01(\tR\n" +
-	"nextCursor\"]\n" +
-	"\x1fLocateEmailThreadMessageRequest\x12\x1b\n" +
+	"nextCursor\"Z\n" +
+	"\x1cGetEmailThreadMessageRequest\x12\x1b\n" +
 	"\tthread_id\x18\x01 \x01(\x03R\bthreadId\x12\x1d\n" +
 	"\n" +
-	"message_id\x18\x02 \x01(\x03R\tmessageId\"\x80\x01\n" +
+	"message_id\x18\x02 \x01(\x03R\tmessageId\"d\n" +
+	"\x1dGetEmailThreadMessageResponse\x12C\n" +
+	"\remail_message\x18\x01 \x01(\v2\x1e.webitel.email.v1.EmailMessageR\femailMessage\"\x80\x01\n" +
 	"\x1dGetEmailAttachmentLinkRequest\x12\x1b\n" +
 	"\tthread_id\x18\x01 \x01(\x03R\bthreadId\x12\x1d\n" +
 	"\n" +
@@ -3290,20 +3434,20 @@ const file_thread_proto_rawDesc = "" +
 	"\x14transfer_to_queue_id\x18\n" +
 	" \x01(\x03R\x11transferToQueueId\x129\n" +
 	"\x10transfer_to_user\x18\v \x01(\v2\x0f.general.LookupR\x0etransferToUser\x12\x18\n" +
-	"\acomment\x18\f \x01(\tR\acomment\"\x84\x01\n" +
-	"\x15EmailThreadActionList\x126\n" +
-	"\x05items\x18\x01 \x03(\v2 .webitel.email.EmailThreadActionR\x05items\x12\x12\n" +
+	"\acomment\x18\f \x01(\tR\acomment\"\x90\x01\n" +
+	"\x1eListEmailThreadActionsResponse\x129\n" +
+	"\x05items\x18\x01 \x03(\v2#.webitel.email.v1.EmailThreadActionR\x05items\x12\x12\n" +
 	"\x04next\x18\x02 \x01(\bR\x04next\x12\x1f\n" +
 	"\vnext_cursor\x18\x03 \x01(\tR\n" +
-	"nextCursor\"\xa5\x02\n" +
-	"\x11InputEmailMessage\x12+\n" +
-	"\x02to\x18\x01 \x03(\v2\x1b.webitel.email.EmailAddressR\x02to\x12+\n" +
-	"\x02cc\x18\x02 \x03(\v2\x1b.webitel.email.EmailAddressR\x02cc\x12-\n" +
-	"\x03bcc\x18\x03 \x03(\v2\x1b.webitel.email.EmailAddressR\x03bcc\x12\x18\n" +
+	"nextCursor\"\xae\x02\n" +
+	"\x11InputEmailMessage\x12.\n" +
+	"\x02to\x18\x01 \x03(\v2\x1e.webitel.email.v1.EmailAddressR\x02to\x12.\n" +
+	"\x02cc\x18\x02 \x03(\v2\x1e.webitel.email.v1.EmailAddressR\x02cc\x120\n" +
+	"\x03bcc\x18\x03 \x03(\v2\x1e.webitel.email.v1.EmailAddressR\x03bcc\x12\x18\n" +
 	"\asubject\x18\x04 \x01(\tR\asubject\x12\x1b\n" +
 	"\tbody_html\x18\x05 \x01(\tR\bbodyHtml\x12\x1b\n" +
 	"\tbody_text\x18\x06 \x01(\tR\bbodyText\x123\n" +
-	"\x15attachment_references\x18\a \x03(\tR\x14attachmentReferences\"\x9c\x02\n" +
+	"\x15attachment_references\x18\a \x03(\tR\x14attachmentReferences\"\x9f\x02\n" +
 	"\x15SendEmailReplyRequest\x12\x1b\n" +
 	"\tthread_id\x18\x01 \x01(\x03R\bthreadId\x12\x1d\n" +
 	"\n" +
@@ -3311,20 +3455,22 @@ const file_thread_proto_rawDesc = "" +
 	"\n" +
 	"attempt_id\x18\x03 \x01(\x03R\tattemptId\x128\n" +
 	"\x18expected_attempt_version\x18\x04 \x01(\x03R\x16expectedAttemptVersion\x122\n" +
-	"\x16in_reply_to_message_id\x18\x05 \x01(\x03R\x12inReplyToMessageId\x12:\n" +
-	"\amessage\x18\x06 \x01(\v2 .webitel.email.InputEmailMessageR\amessage\"\xf7\x01\n" +
+	"\x16in_reply_to_message_id\x18\x05 \x01(\x03R\x12inReplyToMessageId\x12=\n" +
+	"\amessage\x18\x06 \x01(\v2#.webitel.email.v1.InputEmailMessageR\amessage\"]\n" +
+	"\x16SendEmailReplyResponse\x12C\n" +
+	"\remail_message\x18\x01 \x01(\v2\x1e.webitel.email.v1.EmailMessageR\femailMessage\"\xfd\x01\n" +
 	"\x18CreateEmailThreadRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x1d\n" +
 	"\n" +
-	"profile_id\x18\x02 \x01(\x03R\tprofileId\x12B\n" +
-	"\fcontact_mode\x18\x03 \x01(\x0e2\x1f.webitel.email.EmailContactModeR\vcontactMode\x12\x1d\n" +
+	"profile_id\x18\x02 \x01(\x03R\tprofileId\x12E\n" +
+	"\fcontact_mode\x18\x03 \x01(\x0e2\".webitel.email.v1.EmailContactModeR\vcontactMode\x12\x1d\n" +
 	"\n" +
-	"contact_id\x18\x04 \x01(\x03R\tcontactId\x12:\n" +
-	"\amessage\x18\x05 \x01(\v2 .webitel.email.InputEmailMessageR\amessage\"\x86\x01\n" +
-	"\x19CreateEmailThreadResponse\x122\n" +
-	"\x06thread\x18\x01 \x01(\v2\x1a.webitel.email.EmailThreadR\x06thread\x125\n" +
-	"\amessage\x18\x02 \x01(\v2\x1b.webitel.email.EmailMessageR\amessage\" \n" +
+	"contact_id\x18\x04 \x01(\x03R\tcontactId\x12=\n" +
+	"\amessage\x18\x05 \x01(\v2#.webitel.email.v1.InputEmailMessageR\amessage\"\x8c\x01\n" +
+	"\x19CreateEmailThreadResponse\x125\n" +
+	"\x06thread\x18\x01 \x01(\v2\x1d.webitel.email.v1.EmailThreadR\x06thread\x128\n" +
+	"\amessage\x18\x02 \x01(\v2\x1e.webitel.email.v1.EmailMessageR\amessage\" \n" +
 	"\x1eListEmailSenderProfilesRequest\"\x9c\x01\n" +
 	"\x12EmailSenderProfile\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
@@ -3332,14 +3478,14 @@ const file_thread_proto_rawDesc = "" +
 	"\remail_address\x18\x03 \x01(\tR\femailAddress\x12\x1f\n" +
 	"\vsender_name\x18\x04 \x01(\tR\n" +
 	"senderName\x12\x1c\n" +
-	"\tsignature\x18\x05 \x01(\tR\tsignature\"Q\n" +
-	"\x16EmailSenderProfileList\x127\n" +
-	"\x05items\x18\x01 \x03(\v2!.webitel.email.EmailSenderProfileR\x05items\"r\n" +
+	"\tsignature\x18\x05 \x01(\tR\tsignature\"]\n" +
+	"\x1fListEmailSenderProfilesResponse\x12:\n" +
+	"\x05items\x18\x01 \x03(\v2$.webitel.email.v1.EmailSenderProfileR\x05items\"r\n" +
 	"\x1cUploadEmailAttachmentRequest\x12\x1b\n" +
 	"\tfile_name\x18\x01 \x01(\tR\bfileName\x12\x1b\n" +
 	"\tmime_type\x18\x02 \x01(\tR\bmimeType\x12\x18\n" +
-	"\acontent\x18\x03 \x01(\fR\acontent\"\xa2\x01\n" +
-	"\x15EmailAttachmentUpload\x12\x1c\n" +
+	"\acontent\x18\x03 \x01(\fR\acontent\"\xaa\x01\n" +
+	"\x1dUploadEmailAttachmentResponse\x12\x1c\n" +
 	"\treference\x18\x01 \x01(\tR\treference\x12\x1b\n" +
 	"\tfile_name\x18\x02 \x01(\tR\bfileName\x12\x1b\n" +
 	"\tmime_type\x18\x03 \x01(\tR\bmimeType\x12\x12\n" +
@@ -3421,181 +3567,186 @@ const file_thread_proto_rawDesc = "" +
 	"\x10EmailContactMode\x12\"\n" +
 	"\x1eEMAIL_CONTACT_MODE_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17EMAIL_CONTACT_MODE_LINK\x10\x01\x12\x1b\n" +
-	"\x17EMAIL_CONTACT_MODE_NONE\x10\x022\x8b\x0f\n" +
-	"\fEmailThreads\x12\xab\x01\n" +
-	"\x16BindEmailThreadContact\x12,.webitel.email.BindEmailThreadContactRequest\x1a-.webitel.email.BindEmailThreadContactResponse\"4\x90\xb5\x18\x02\x82\xd3\xe4\x93\x02*:\x01*\x1a%/v1/email/threads/{thread_id}/contact\x12\xae\x01\n" +
-	"\x18UnbindEmailThreadContact\x12..webitel.email.UnbindEmailThreadContactRequest\x1a/.webitel.email.UnbindEmailThreadContactResponse\"1\x90\xb5\x18\x02\x82\xd3\xe4\x93\x02'*%/v1/email/threads/{thread_id}/contact\x12y\n" +
-	"\x10ListEmailThreads\x12&.webitel.email.ListEmailThreadsRequest\x1a\x1e.webitel.email.EmailThreadList\"\x1d\x90\xb5\x18\x01\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/email/threads\x12\x83\x01\n" +
-	"\x11LocateEmailThread\x12'.webitel.email.LocateEmailThreadRequest\x1a\x1a.webitel.email.EmailThread\")\x90\xb5\x18\x01\x82\xd3\xe4\x93\x02\x1f\x12\x1d/v1/email/threads/{thread_id}\x12\x9d\x01\n" +
-	"\x17ListEmailThreadMessages\x12-.webitel.email.ListEmailThreadMessagesRequest\x1a\x1f.webitel.email.EmailMessageList\"2\x90\xb5\x18\x01\x82\xd3\xe4\x93\x02(\x12&/v1/email/threads/{thread_id}/messages\x12\xa8\x01\n" +
-	"\x18LocateEmailThreadMessage\x12..webitel.email.LocateEmailThreadMessageRequest\x1a\x1b.webitel.email.EmailMessage\"?\x90\xb5\x18\x01\x82\xd3\xe4\x93\x025\x123/v1/email/threads/{thread_id}/messages/{message_id}\x12\xd7\x01\n" +
-	"\x16GetEmailAttachmentLink\x12,.webitel.email.GetEmailAttachmentLinkRequest\x1a-.webitel.email.GetEmailAttachmentLinkResponse\"`\x90\xb5\x18\x01\x82\xd3\xe4\x93\x02V\x12T/v1/email/threads/{thread_id}/messages/{message_id}/attachments/{attachment_id}/link\x12\x9f\x01\n" +
-	"\x16ListEmailThreadActions\x12,.webitel.email.ListEmailThreadActionsRequest\x1a$.webitel.email.EmailThreadActionList\"1\x90\xb5\x18\x01\x82\xd3\xe4\x93\x02'\x12%/v1/email/threads/{thread_id}/actions\x12\x8a\x01\n" +
-	"\x0eSendEmailReply\x12$.webitel.email.SendEmailReplyRequest\x1a\x1b.webitel.email.EmailMessage\"5\x90\xb5\x18\x02\x82\xd3\xe4\x93\x02+:\x01*\"&/v1/email/threads/{thread_id}/messages\x12\x88\x01\n" +
-	"\x11CreateEmailThread\x12'.webitel.email.CreateEmailThreadRequest\x1a(.webitel.email.CreateEmailThreadResponse\" \x90\xb5\x18\x00\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/email/threads\x12\x96\x01\n" +
-	"\x17ListEmailSenderProfiles\x12-.webitel.email.ListEmailSenderProfilesRequest\x1a%.webitel.email.EmailSenderProfileList\"%\x90\xb5\x18\x00\x82\xd3\xe4\x93\x02\x1b\x12\x19/v1/email/sender_profiles\x12\x90\x01\n" +
-	"\x15UploadEmailAttachment\x12+.webitel.email.UploadEmailAttachmentRequest\x1a$.webitel.email.EmailAttachmentUpload\"$\x90\xb5\x18\x01\x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/v1/email/attachments\x1a\x10\x8a\xb5\x18\femail_threadB\xa8\x01\n" +
-	"\x11com.webitel.emailB\vThreadProtoP\x01Z1github.com/webitel/webitel-emails/api/email;email\xa2\x02\x03WEX\xaa\x02\rWebitel.Email\xca\x02\rWebitel\\Email\xe2\x02\x19Webitel\\Email\\GPBMetadata\xea\x02\x0eWebitel::Emailb\x06proto3"
+	"\x17EMAIL_CONTACT_MODE_NONE\x10\x022\xa6\x10\n" +
+	"\x12EmailThreadService\x12\xb1\x01\n" +
+	"\x16BindEmailThreadContact\x12/.webitel.email.v1.BindEmailThreadContactRequest\x1a0.webitel.email.v1.BindEmailThreadContactResponse\"4\x90\xb5\x18\x02\x82\xd3\xe4\x93\x02*:\x01*\x1a%/v1/email/threads/{thread_id}/contact\x12\xb4\x01\n" +
+	"\x18UnbindEmailThreadContact\x121.webitel.email.v1.UnbindEmailThreadContactRequest\x1a2.webitel.email.v1.UnbindEmailThreadContactResponse\"1\x90\xb5\x18\x02\x82\xd3\xe4\x93\x02'*%/v1/email/threads/{thread_id}/contact\x12\x88\x01\n" +
+	"\x10ListEmailThreads\x12).webitel.email.v1.ListEmailThreadsRequest\x1a*.webitel.email.v1.ListEmailThreadsResponse\"\x1d\x90\xb5\x18\x01\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/email/threads\x12\x8e\x01\n" +
+	"\x0eGetEmailThread\x12'.webitel.email.v1.GetEmailThreadRequest\x1a(.webitel.email.v1.GetEmailThreadResponse\")\x90\xb5\x18\x01\x82\xd3\xe4\x93\x02\x1f\x12\x1d/v1/email/threads/{thread_id}\x12\xb2\x01\n" +
+	"\x17ListEmailThreadMessages\x120.webitel.email.v1.ListEmailThreadMessagesRequest\x1a1.webitel.email.v1.ListEmailThreadMessagesResponse\"2\x90\xb5\x18\x01\x82\xd3\xe4\x93\x02(\x12&/v1/email/threads/{thread_id}/messages\x12\xb9\x01\n" +
+	"\x15GetEmailThreadMessage\x12..webitel.email.v1.GetEmailThreadMessageRequest\x1a/.webitel.email.v1.GetEmailThreadMessageResponse\"?\x90\xb5\x18\x01\x82\xd3\xe4\x93\x025\x123/v1/email/threads/{thread_id}/messages/{message_id}\x12\xdd\x01\n" +
+	"\x16GetEmailAttachmentLink\x12/.webitel.email.v1.GetEmailAttachmentLinkRequest\x1a0.webitel.email.v1.GetEmailAttachmentLinkResponse\"`\x90\xb5\x18\x01\x82\xd3\xe4\x93\x02V\x12T/v1/email/threads/{thread_id}/messages/{message_id}/attachments/{attachment_id}/link\x12\xae\x01\n" +
+	"\x16ListEmailThreadActions\x12/.webitel.email.v1.ListEmailThreadActionsRequest\x1a0.webitel.email.v1.ListEmailThreadActionsResponse\"1\x90\xb5\x18\x01\x82\xd3\xe4\x93\x02'\x12%/v1/email/threads/{thread_id}/actions\x12\x9a\x01\n" +
+	"\x0eSendEmailReply\x12'.webitel.email.v1.SendEmailReplyRequest\x1a(.webitel.email.v1.SendEmailReplyResponse\"5\x90\xb5\x18\x02\x82\xd3\xe4\x93\x02+:\x01*\"&/v1/email/threads/{thread_id}/messages\x12\x8e\x01\n" +
+	"\x11CreateEmailThread\x12*.webitel.email.v1.CreateEmailThreadRequest\x1a+.webitel.email.v1.CreateEmailThreadResponse\" \x90\xb5\x18\x00\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/email/threads\x12\xa5\x01\n" +
+	"\x17ListEmailSenderProfiles\x120.webitel.email.v1.ListEmailSenderProfilesRequest\x1a1.webitel.email.v1.ListEmailSenderProfilesResponse\"%\x90\xb5\x18\x00\x82\xd3\xe4\x93\x02\x1b\x12\x19/v1/email/sender_profiles\x12\x9e\x01\n" +
+	"\x15UploadEmailAttachment\x12..webitel.email.v1.UploadEmailAttachmentRequest\x1a/.webitel.email.v1.UploadEmailAttachmentResponse\"$\x90\xb5\x18\x01\x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/v1/email/attachments\x1a\x10\x8a\xb5\x18\femail_threadB\xc2\x01\n" +
+	"\x14com.webitel.email.v1B\x10EmailThreadProtoP\x01Z6github.com/webitel/webitel-emails/api/email/v1;emailv1\xa2\x02\x03WEX\xaa\x02\x10Webitel.Email.V1\xca\x02\x10Webitel\\Email\\V1\xe2\x02\x1cWebitel\\Email\\V1\\GPBMetadata\xea\x02\x12Webitel::Email::V1b\x06proto3"
 
 var (
-	file_thread_proto_rawDescOnce sync.Once
-	file_thread_proto_rawDescData []byte
+	file_v1_email_thread_proto_rawDescOnce sync.Once
+	file_v1_email_thread_proto_rawDescData []byte
 )
 
-func file_thread_proto_rawDescGZIP() []byte {
-	file_thread_proto_rawDescOnce.Do(func() {
-		file_thread_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_thread_proto_rawDesc), len(file_thread_proto_rawDesc)))
+func file_v1_email_thread_proto_rawDescGZIP() []byte {
+	file_v1_email_thread_proto_rawDescOnce.Do(func() {
+		file_v1_email_thread_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_v1_email_thread_proto_rawDesc), len(file_v1_email_thread_proto_rawDesc)))
 	})
-	return file_thread_proto_rawDescData
+	return file_v1_email_thread_proto_rawDescData
 }
 
-var file_thread_proto_enumTypes = make([]protoimpl.EnumInfo, 14)
-var file_thread_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
-var file_thread_proto_goTypes = []any{
-	(EmailThreadStatus)(0),                   // 0: webitel.email.EmailThreadStatus
-	(EmailThreadAccess)(0),                   // 1: webitel.email.EmailThreadAccess
-	(EmailThreadAssignment)(0),               // 2: webitel.email.EmailThreadAssignment
-	(EmailContactResolutionState)(0),         // 3: webitel.email.EmailContactResolutionState
-	(EmailMessageDirection)(0),               // 4: webitel.email.EmailMessageDirection
-	(EmailMessageKind)(0),                    // 5: webitel.email.EmailMessageKind
-	(EmailMessageOrder)(0),                   // 6: webitel.email.EmailMessageOrder
-	(EmailInlineContentStatus)(0),            // 7: webitel.email.EmailInlineContentStatus
-	(EmailAttachmentDisposition)(0),          // 8: webitel.email.EmailAttachmentDisposition
-	(EmailAttachmentState)(0),                // 9: webitel.email.EmailAttachmentState
-	(EmailAttachmentSkippedReason)(0),        // 10: webitel.email.EmailAttachmentSkippedReason
-	(EmailDeliveryStatus)(0),                 // 11: webitel.email.EmailDeliveryStatus
-	(EmailDeliveryError)(0),                  // 12: webitel.email.EmailDeliveryError
-	(EmailContactMode)(0),                    // 13: webitel.email.EmailContactMode
-	(*BindEmailThreadContactRequest)(nil),    // 14: webitel.email.BindEmailThreadContactRequest
-	(*BindEmailThreadContactResponse)(nil),   // 15: webitel.email.BindEmailThreadContactResponse
-	(*UnbindEmailThreadContactRequest)(nil),  // 16: webitel.email.UnbindEmailThreadContactRequest
-	(*UnbindEmailThreadContactResponse)(nil), // 17: webitel.email.UnbindEmailThreadContactResponse
-	(*EmailAddress)(nil),                     // 18: webitel.email.EmailAddress
-	(*EmailThreadPreview)(nil),               // 19: webitel.email.EmailThreadPreview
-	(*EmailThread)(nil),                      // 20: webitel.email.EmailThread
-	(*ListEmailThreadsRequest)(nil),          // 21: webitel.email.ListEmailThreadsRequest
-	(*EmailThreadList)(nil),                  // 22: webitel.email.EmailThreadList
-	(*LocateEmailThreadRequest)(nil),         // 23: webitel.email.LocateEmailThreadRequest
-	(*EmailBounce)(nil),                      // 24: webitel.email.EmailBounce
-	(*EmailAttachment)(nil),                  // 25: webitel.email.EmailAttachment
-	(*EmailMessage)(nil),                     // 26: webitel.email.EmailMessage
-	(*ListEmailThreadMessagesRequest)(nil),   // 27: webitel.email.ListEmailThreadMessagesRequest
-	(*EmailMessageList)(nil),                 // 28: webitel.email.EmailMessageList
-	(*LocateEmailThreadMessageRequest)(nil),  // 29: webitel.email.LocateEmailThreadMessageRequest
-	(*GetEmailAttachmentLinkRequest)(nil),    // 30: webitel.email.GetEmailAttachmentLinkRequest
-	(*GetEmailAttachmentLinkResponse)(nil),   // 31: webitel.email.GetEmailAttachmentLinkResponse
-	(*ListEmailThreadActionsRequest)(nil),    // 32: webitel.email.ListEmailThreadActionsRequest
-	(*EmailThreadAction)(nil),                // 33: webitel.email.EmailThreadAction
-	(*EmailThreadActionList)(nil),            // 34: webitel.email.EmailThreadActionList
-	(*InputEmailMessage)(nil),                // 35: webitel.email.InputEmailMessage
-	(*SendEmailReplyRequest)(nil),            // 36: webitel.email.SendEmailReplyRequest
-	(*CreateEmailThreadRequest)(nil),         // 37: webitel.email.CreateEmailThreadRequest
-	(*CreateEmailThreadResponse)(nil),        // 38: webitel.email.CreateEmailThreadResponse
-	(*ListEmailSenderProfilesRequest)(nil),   // 39: webitel.email.ListEmailSenderProfilesRequest
-	(*EmailSenderProfile)(nil),               // 40: webitel.email.EmailSenderProfile
-	(*EmailSenderProfileList)(nil),           // 41: webitel.email.EmailSenderProfileList
-	(*UploadEmailAttachmentRequest)(nil),     // 42: webitel.email.UploadEmailAttachmentRequest
-	(*EmailAttachmentUpload)(nil),            // 43: webitel.email.EmailAttachmentUpload
-	(*Lookup)(nil),                           // 44: general.Lookup
+var file_v1_email_thread_proto_enumTypes = make([]protoimpl.EnumInfo, 14)
+var file_v1_email_thread_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
+var file_v1_email_thread_proto_goTypes = []any{
+	(EmailThreadStatus)(0),                   // 0: webitel.email.v1.EmailThreadStatus
+	(EmailThreadAccess)(0),                   // 1: webitel.email.v1.EmailThreadAccess
+	(EmailThreadAssignment)(0),               // 2: webitel.email.v1.EmailThreadAssignment
+	(EmailContactResolutionState)(0),         // 3: webitel.email.v1.EmailContactResolutionState
+	(EmailMessageDirection)(0),               // 4: webitel.email.v1.EmailMessageDirection
+	(EmailMessageKind)(0),                    // 5: webitel.email.v1.EmailMessageKind
+	(EmailMessageOrder)(0),                   // 6: webitel.email.v1.EmailMessageOrder
+	(EmailInlineContentStatus)(0),            // 7: webitel.email.v1.EmailInlineContentStatus
+	(EmailAttachmentDisposition)(0),          // 8: webitel.email.v1.EmailAttachmentDisposition
+	(EmailAttachmentState)(0),                // 9: webitel.email.v1.EmailAttachmentState
+	(EmailAttachmentSkippedReason)(0),        // 10: webitel.email.v1.EmailAttachmentSkippedReason
+	(EmailDeliveryStatus)(0),                 // 11: webitel.email.v1.EmailDeliveryStatus
+	(EmailDeliveryError)(0),                  // 12: webitel.email.v1.EmailDeliveryError
+	(EmailContactMode)(0),                    // 13: webitel.email.v1.EmailContactMode
+	(*BindEmailThreadContactRequest)(nil),    // 14: webitel.email.v1.BindEmailThreadContactRequest
+	(*BindEmailThreadContactResponse)(nil),   // 15: webitel.email.v1.BindEmailThreadContactResponse
+	(*UnbindEmailThreadContactRequest)(nil),  // 16: webitel.email.v1.UnbindEmailThreadContactRequest
+	(*UnbindEmailThreadContactResponse)(nil), // 17: webitel.email.v1.UnbindEmailThreadContactResponse
+	(*EmailAddress)(nil),                     // 18: webitel.email.v1.EmailAddress
+	(*EmailThreadPreview)(nil),               // 19: webitel.email.v1.EmailThreadPreview
+	(*EmailThread)(nil),                      // 20: webitel.email.v1.EmailThread
+	(*ListEmailThreadsRequest)(nil),          // 21: webitel.email.v1.ListEmailThreadsRequest
+	(*ListEmailThreadsResponse)(nil),         // 22: webitel.email.v1.ListEmailThreadsResponse
+	(*GetEmailThreadRequest)(nil),            // 23: webitel.email.v1.GetEmailThreadRequest
+	(*GetEmailThreadResponse)(nil),           // 24: webitel.email.v1.GetEmailThreadResponse
+	(*EmailBounce)(nil),                      // 25: webitel.email.v1.EmailBounce
+	(*EmailAttachment)(nil),                  // 26: webitel.email.v1.EmailAttachment
+	(*EmailMessage)(nil),                     // 27: webitel.email.v1.EmailMessage
+	(*ListEmailThreadMessagesRequest)(nil),   // 28: webitel.email.v1.ListEmailThreadMessagesRequest
+	(*ListEmailThreadMessagesResponse)(nil),  // 29: webitel.email.v1.ListEmailThreadMessagesResponse
+	(*GetEmailThreadMessageRequest)(nil),     // 30: webitel.email.v1.GetEmailThreadMessageRequest
+	(*GetEmailThreadMessageResponse)(nil),    // 31: webitel.email.v1.GetEmailThreadMessageResponse
+	(*GetEmailAttachmentLinkRequest)(nil),    // 32: webitel.email.v1.GetEmailAttachmentLinkRequest
+	(*GetEmailAttachmentLinkResponse)(nil),   // 33: webitel.email.v1.GetEmailAttachmentLinkResponse
+	(*ListEmailThreadActionsRequest)(nil),    // 34: webitel.email.v1.ListEmailThreadActionsRequest
+	(*EmailThreadAction)(nil),                // 35: webitel.email.v1.EmailThreadAction
+	(*ListEmailThreadActionsResponse)(nil),   // 36: webitel.email.v1.ListEmailThreadActionsResponse
+	(*InputEmailMessage)(nil),                // 37: webitel.email.v1.InputEmailMessage
+	(*SendEmailReplyRequest)(nil),            // 38: webitel.email.v1.SendEmailReplyRequest
+	(*SendEmailReplyResponse)(nil),           // 39: webitel.email.v1.SendEmailReplyResponse
+	(*CreateEmailThreadRequest)(nil),         // 40: webitel.email.v1.CreateEmailThreadRequest
+	(*CreateEmailThreadResponse)(nil),        // 41: webitel.email.v1.CreateEmailThreadResponse
+	(*ListEmailSenderProfilesRequest)(nil),   // 42: webitel.email.v1.ListEmailSenderProfilesRequest
+	(*EmailSenderProfile)(nil),               // 43: webitel.email.v1.EmailSenderProfile
+	(*ListEmailSenderProfilesResponse)(nil),  // 44: webitel.email.v1.ListEmailSenderProfilesResponse
+	(*UploadEmailAttachmentRequest)(nil),     // 45: webitel.email.v1.UploadEmailAttachmentRequest
+	(*UploadEmailAttachmentResponse)(nil),    // 46: webitel.email.v1.UploadEmailAttachmentResponse
+	(*email.Lookup)(nil),                     // 47: general.Lookup
 }
-var file_thread_proto_depIdxs = []int32{
-	4,  // 0: webitel.email.EmailThreadPreview.direction:type_name -> webitel.email.EmailMessageDirection
-	18, // 1: webitel.email.EmailThreadPreview.from:type_name -> webitel.email.EmailAddress
-	44, // 2: webitel.email.EmailThread.profile:type_name -> general.Lookup
-	0,  // 3: webitel.email.EmailThread.status:type_name -> webitel.email.EmailThreadStatus
-	3,  // 4: webitel.email.EmailThread.contact_resolution_state:type_name -> webitel.email.EmailContactResolutionState
-	44, // 5: webitel.email.EmailThread.current_user:type_name -> general.Lookup
-	44, // 6: webitel.email.EmailThread.last_handled_user:type_name -> general.Lookup
-	1,  // 7: webitel.email.EmailThread.access:type_name -> webitel.email.EmailThreadAccess
-	19, // 8: webitel.email.EmailThread.preview:type_name -> webitel.email.EmailThreadPreview
-	2,  // 9: webitel.email.ListEmailThreadsRequest.assignment:type_name -> webitel.email.EmailThreadAssignment
-	0,  // 10: webitel.email.ListEmailThreadsRequest.status:type_name -> webitel.email.EmailThreadStatus
-	20, // 11: webitel.email.EmailThreadList.items:type_name -> webitel.email.EmailThread
-	8,  // 12: webitel.email.EmailAttachment.disposition:type_name -> webitel.email.EmailAttachmentDisposition
-	9,  // 13: webitel.email.EmailAttachment.state:type_name -> webitel.email.EmailAttachmentState
-	10, // 14: webitel.email.EmailAttachment.skipped_reason:type_name -> webitel.email.EmailAttachmentSkippedReason
-	4,  // 15: webitel.email.EmailMessage.direction:type_name -> webitel.email.EmailMessageDirection
-	5,  // 16: webitel.email.EmailMessage.kind:type_name -> webitel.email.EmailMessageKind
-	18, // 17: webitel.email.EmailMessage.from:type_name -> webitel.email.EmailAddress
-	18, // 18: webitel.email.EmailMessage.sender:type_name -> webitel.email.EmailAddress
-	18, // 19: webitel.email.EmailMessage.reply_to:type_name -> webitel.email.EmailAddress
-	18, // 20: webitel.email.EmailMessage.to:type_name -> webitel.email.EmailAddress
-	18, // 21: webitel.email.EmailMessage.cc:type_name -> webitel.email.EmailAddress
-	7,  // 22: webitel.email.EmailMessage.inline_content_status:type_name -> webitel.email.EmailInlineContentStatus
-	24, // 23: webitel.email.EmailMessage.bounce:type_name -> webitel.email.EmailBounce
-	25, // 24: webitel.email.EmailMessage.attachments:type_name -> webitel.email.EmailAttachment
-	44, // 25: webitel.email.EmailMessage.author:type_name -> general.Lookup
-	18, // 26: webitel.email.EmailMessage.bcc:type_name -> webitel.email.EmailAddress
-	11, // 27: webitel.email.EmailMessage.delivery_status:type_name -> webitel.email.EmailDeliveryStatus
-	12, // 28: webitel.email.EmailMessage.delivery_error_code:type_name -> webitel.email.EmailDeliveryError
-	6,  // 29: webitel.email.ListEmailThreadMessagesRequest.order:type_name -> webitel.email.EmailMessageOrder
-	26, // 30: webitel.email.EmailMessageList.items:type_name -> webitel.email.EmailMessage
-	44, // 31: webitel.email.EmailThreadAction.actor:type_name -> general.Lookup
-	44, // 32: webitel.email.EmailThreadAction.agent:type_name -> general.Lookup
-	44, // 33: webitel.email.EmailThreadAction.transfer_to_user:type_name -> general.Lookup
-	33, // 34: webitel.email.EmailThreadActionList.items:type_name -> webitel.email.EmailThreadAction
-	18, // 35: webitel.email.InputEmailMessage.to:type_name -> webitel.email.EmailAddress
-	18, // 36: webitel.email.InputEmailMessage.cc:type_name -> webitel.email.EmailAddress
-	18, // 37: webitel.email.InputEmailMessage.bcc:type_name -> webitel.email.EmailAddress
-	35, // 38: webitel.email.SendEmailReplyRequest.message:type_name -> webitel.email.InputEmailMessage
-	13, // 39: webitel.email.CreateEmailThreadRequest.contact_mode:type_name -> webitel.email.EmailContactMode
-	35, // 40: webitel.email.CreateEmailThreadRequest.message:type_name -> webitel.email.InputEmailMessage
-	20, // 41: webitel.email.CreateEmailThreadResponse.thread:type_name -> webitel.email.EmailThread
-	26, // 42: webitel.email.CreateEmailThreadResponse.message:type_name -> webitel.email.EmailMessage
-	40, // 43: webitel.email.EmailSenderProfileList.items:type_name -> webitel.email.EmailSenderProfile
-	14, // 44: webitel.email.EmailThreads.BindEmailThreadContact:input_type -> webitel.email.BindEmailThreadContactRequest
-	16, // 45: webitel.email.EmailThreads.UnbindEmailThreadContact:input_type -> webitel.email.UnbindEmailThreadContactRequest
-	21, // 46: webitel.email.EmailThreads.ListEmailThreads:input_type -> webitel.email.ListEmailThreadsRequest
-	23, // 47: webitel.email.EmailThreads.LocateEmailThread:input_type -> webitel.email.LocateEmailThreadRequest
-	27, // 48: webitel.email.EmailThreads.ListEmailThreadMessages:input_type -> webitel.email.ListEmailThreadMessagesRequest
-	29, // 49: webitel.email.EmailThreads.LocateEmailThreadMessage:input_type -> webitel.email.LocateEmailThreadMessageRequest
-	30, // 50: webitel.email.EmailThreads.GetEmailAttachmentLink:input_type -> webitel.email.GetEmailAttachmentLinkRequest
-	32, // 51: webitel.email.EmailThreads.ListEmailThreadActions:input_type -> webitel.email.ListEmailThreadActionsRequest
-	36, // 52: webitel.email.EmailThreads.SendEmailReply:input_type -> webitel.email.SendEmailReplyRequest
-	37, // 53: webitel.email.EmailThreads.CreateEmailThread:input_type -> webitel.email.CreateEmailThreadRequest
-	39, // 54: webitel.email.EmailThreads.ListEmailSenderProfiles:input_type -> webitel.email.ListEmailSenderProfilesRequest
-	42, // 55: webitel.email.EmailThreads.UploadEmailAttachment:input_type -> webitel.email.UploadEmailAttachmentRequest
-	15, // 56: webitel.email.EmailThreads.BindEmailThreadContact:output_type -> webitel.email.BindEmailThreadContactResponse
-	17, // 57: webitel.email.EmailThreads.UnbindEmailThreadContact:output_type -> webitel.email.UnbindEmailThreadContactResponse
-	22, // 58: webitel.email.EmailThreads.ListEmailThreads:output_type -> webitel.email.EmailThreadList
-	20, // 59: webitel.email.EmailThreads.LocateEmailThread:output_type -> webitel.email.EmailThread
-	28, // 60: webitel.email.EmailThreads.ListEmailThreadMessages:output_type -> webitel.email.EmailMessageList
-	26, // 61: webitel.email.EmailThreads.LocateEmailThreadMessage:output_type -> webitel.email.EmailMessage
-	31, // 62: webitel.email.EmailThreads.GetEmailAttachmentLink:output_type -> webitel.email.GetEmailAttachmentLinkResponse
-	34, // 63: webitel.email.EmailThreads.ListEmailThreadActions:output_type -> webitel.email.EmailThreadActionList
-	26, // 64: webitel.email.EmailThreads.SendEmailReply:output_type -> webitel.email.EmailMessage
-	38, // 65: webitel.email.EmailThreads.CreateEmailThread:output_type -> webitel.email.CreateEmailThreadResponse
-	41, // 66: webitel.email.EmailThreads.ListEmailSenderProfiles:output_type -> webitel.email.EmailSenderProfileList
-	43, // 67: webitel.email.EmailThreads.UploadEmailAttachment:output_type -> webitel.email.EmailAttachmentUpload
-	56, // [56:68] is the sub-list for method output_type
-	44, // [44:56] is the sub-list for method input_type
-	44, // [44:44] is the sub-list for extension type_name
-	44, // [44:44] is the sub-list for extension extendee
-	0,  // [0:44] is the sub-list for field type_name
+var file_v1_email_thread_proto_depIdxs = []int32{
+	4,  // 0: webitel.email.v1.EmailThreadPreview.direction:type_name -> webitel.email.v1.EmailMessageDirection
+	18, // 1: webitel.email.v1.EmailThreadPreview.from:type_name -> webitel.email.v1.EmailAddress
+	47, // 2: webitel.email.v1.EmailThread.profile:type_name -> general.Lookup
+	0,  // 3: webitel.email.v1.EmailThread.status:type_name -> webitel.email.v1.EmailThreadStatus
+	3,  // 4: webitel.email.v1.EmailThread.contact_resolution_state:type_name -> webitel.email.v1.EmailContactResolutionState
+	47, // 5: webitel.email.v1.EmailThread.current_user:type_name -> general.Lookup
+	47, // 6: webitel.email.v1.EmailThread.last_handled_user:type_name -> general.Lookup
+	1,  // 7: webitel.email.v1.EmailThread.access:type_name -> webitel.email.v1.EmailThreadAccess
+	19, // 8: webitel.email.v1.EmailThread.preview:type_name -> webitel.email.v1.EmailThreadPreview
+	2,  // 9: webitel.email.v1.ListEmailThreadsRequest.assignment:type_name -> webitel.email.v1.EmailThreadAssignment
+	0,  // 10: webitel.email.v1.ListEmailThreadsRequest.status:type_name -> webitel.email.v1.EmailThreadStatus
+	20, // 11: webitel.email.v1.ListEmailThreadsResponse.items:type_name -> webitel.email.v1.EmailThread
+	20, // 12: webitel.email.v1.GetEmailThreadResponse.email_thread:type_name -> webitel.email.v1.EmailThread
+	8,  // 13: webitel.email.v1.EmailAttachment.disposition:type_name -> webitel.email.v1.EmailAttachmentDisposition
+	9,  // 14: webitel.email.v1.EmailAttachment.state:type_name -> webitel.email.v1.EmailAttachmentState
+	10, // 15: webitel.email.v1.EmailAttachment.skipped_reason:type_name -> webitel.email.v1.EmailAttachmentSkippedReason
+	4,  // 16: webitel.email.v1.EmailMessage.direction:type_name -> webitel.email.v1.EmailMessageDirection
+	5,  // 17: webitel.email.v1.EmailMessage.kind:type_name -> webitel.email.v1.EmailMessageKind
+	18, // 18: webitel.email.v1.EmailMessage.from:type_name -> webitel.email.v1.EmailAddress
+	18, // 19: webitel.email.v1.EmailMessage.sender:type_name -> webitel.email.v1.EmailAddress
+	18, // 20: webitel.email.v1.EmailMessage.reply_to:type_name -> webitel.email.v1.EmailAddress
+	18, // 21: webitel.email.v1.EmailMessage.to:type_name -> webitel.email.v1.EmailAddress
+	18, // 22: webitel.email.v1.EmailMessage.cc:type_name -> webitel.email.v1.EmailAddress
+	7,  // 23: webitel.email.v1.EmailMessage.inline_content_status:type_name -> webitel.email.v1.EmailInlineContentStatus
+	25, // 24: webitel.email.v1.EmailMessage.bounce:type_name -> webitel.email.v1.EmailBounce
+	26, // 25: webitel.email.v1.EmailMessage.attachments:type_name -> webitel.email.v1.EmailAttachment
+	47, // 26: webitel.email.v1.EmailMessage.author:type_name -> general.Lookup
+	18, // 27: webitel.email.v1.EmailMessage.bcc:type_name -> webitel.email.v1.EmailAddress
+	11, // 28: webitel.email.v1.EmailMessage.delivery_status:type_name -> webitel.email.v1.EmailDeliveryStatus
+	12, // 29: webitel.email.v1.EmailMessage.delivery_error_code:type_name -> webitel.email.v1.EmailDeliveryError
+	6,  // 30: webitel.email.v1.ListEmailThreadMessagesRequest.order:type_name -> webitel.email.v1.EmailMessageOrder
+	27, // 31: webitel.email.v1.ListEmailThreadMessagesResponse.items:type_name -> webitel.email.v1.EmailMessage
+	27, // 32: webitel.email.v1.GetEmailThreadMessageResponse.email_message:type_name -> webitel.email.v1.EmailMessage
+	47, // 33: webitel.email.v1.EmailThreadAction.actor:type_name -> general.Lookup
+	47, // 34: webitel.email.v1.EmailThreadAction.agent:type_name -> general.Lookup
+	47, // 35: webitel.email.v1.EmailThreadAction.transfer_to_user:type_name -> general.Lookup
+	35, // 36: webitel.email.v1.ListEmailThreadActionsResponse.items:type_name -> webitel.email.v1.EmailThreadAction
+	18, // 37: webitel.email.v1.InputEmailMessage.to:type_name -> webitel.email.v1.EmailAddress
+	18, // 38: webitel.email.v1.InputEmailMessage.cc:type_name -> webitel.email.v1.EmailAddress
+	18, // 39: webitel.email.v1.InputEmailMessage.bcc:type_name -> webitel.email.v1.EmailAddress
+	37, // 40: webitel.email.v1.SendEmailReplyRequest.message:type_name -> webitel.email.v1.InputEmailMessage
+	27, // 41: webitel.email.v1.SendEmailReplyResponse.email_message:type_name -> webitel.email.v1.EmailMessage
+	13, // 42: webitel.email.v1.CreateEmailThreadRequest.contact_mode:type_name -> webitel.email.v1.EmailContactMode
+	37, // 43: webitel.email.v1.CreateEmailThreadRequest.message:type_name -> webitel.email.v1.InputEmailMessage
+	20, // 44: webitel.email.v1.CreateEmailThreadResponse.thread:type_name -> webitel.email.v1.EmailThread
+	27, // 45: webitel.email.v1.CreateEmailThreadResponse.message:type_name -> webitel.email.v1.EmailMessage
+	43, // 46: webitel.email.v1.ListEmailSenderProfilesResponse.items:type_name -> webitel.email.v1.EmailSenderProfile
+	14, // 47: webitel.email.v1.EmailThreadService.BindEmailThreadContact:input_type -> webitel.email.v1.BindEmailThreadContactRequest
+	16, // 48: webitel.email.v1.EmailThreadService.UnbindEmailThreadContact:input_type -> webitel.email.v1.UnbindEmailThreadContactRequest
+	21, // 49: webitel.email.v1.EmailThreadService.ListEmailThreads:input_type -> webitel.email.v1.ListEmailThreadsRequest
+	23, // 50: webitel.email.v1.EmailThreadService.GetEmailThread:input_type -> webitel.email.v1.GetEmailThreadRequest
+	28, // 51: webitel.email.v1.EmailThreadService.ListEmailThreadMessages:input_type -> webitel.email.v1.ListEmailThreadMessagesRequest
+	30, // 52: webitel.email.v1.EmailThreadService.GetEmailThreadMessage:input_type -> webitel.email.v1.GetEmailThreadMessageRequest
+	32, // 53: webitel.email.v1.EmailThreadService.GetEmailAttachmentLink:input_type -> webitel.email.v1.GetEmailAttachmentLinkRequest
+	34, // 54: webitel.email.v1.EmailThreadService.ListEmailThreadActions:input_type -> webitel.email.v1.ListEmailThreadActionsRequest
+	38, // 55: webitel.email.v1.EmailThreadService.SendEmailReply:input_type -> webitel.email.v1.SendEmailReplyRequest
+	40, // 56: webitel.email.v1.EmailThreadService.CreateEmailThread:input_type -> webitel.email.v1.CreateEmailThreadRequest
+	42, // 57: webitel.email.v1.EmailThreadService.ListEmailSenderProfiles:input_type -> webitel.email.v1.ListEmailSenderProfilesRequest
+	45, // 58: webitel.email.v1.EmailThreadService.UploadEmailAttachment:input_type -> webitel.email.v1.UploadEmailAttachmentRequest
+	15, // 59: webitel.email.v1.EmailThreadService.BindEmailThreadContact:output_type -> webitel.email.v1.BindEmailThreadContactResponse
+	17, // 60: webitel.email.v1.EmailThreadService.UnbindEmailThreadContact:output_type -> webitel.email.v1.UnbindEmailThreadContactResponse
+	22, // 61: webitel.email.v1.EmailThreadService.ListEmailThreads:output_type -> webitel.email.v1.ListEmailThreadsResponse
+	24, // 62: webitel.email.v1.EmailThreadService.GetEmailThread:output_type -> webitel.email.v1.GetEmailThreadResponse
+	29, // 63: webitel.email.v1.EmailThreadService.ListEmailThreadMessages:output_type -> webitel.email.v1.ListEmailThreadMessagesResponse
+	31, // 64: webitel.email.v1.EmailThreadService.GetEmailThreadMessage:output_type -> webitel.email.v1.GetEmailThreadMessageResponse
+	33, // 65: webitel.email.v1.EmailThreadService.GetEmailAttachmentLink:output_type -> webitel.email.v1.GetEmailAttachmentLinkResponse
+	36, // 66: webitel.email.v1.EmailThreadService.ListEmailThreadActions:output_type -> webitel.email.v1.ListEmailThreadActionsResponse
+	39, // 67: webitel.email.v1.EmailThreadService.SendEmailReply:output_type -> webitel.email.v1.SendEmailReplyResponse
+	41, // 68: webitel.email.v1.EmailThreadService.CreateEmailThread:output_type -> webitel.email.v1.CreateEmailThreadResponse
+	44, // 69: webitel.email.v1.EmailThreadService.ListEmailSenderProfiles:output_type -> webitel.email.v1.ListEmailSenderProfilesResponse
+	46, // 70: webitel.email.v1.EmailThreadService.UploadEmailAttachment:output_type -> webitel.email.v1.UploadEmailAttachmentResponse
+	59, // [59:71] is the sub-list for method output_type
+	47, // [47:59] is the sub-list for method input_type
+	47, // [47:47] is the sub-list for extension type_name
+	47, // [47:47] is the sub-list for extension extendee
+	0,  // [0:47] is the sub-list for field type_name
 }
 
-func init() { file_thread_proto_init() }
-func file_thread_proto_init() {
-	if File_thread_proto != nil {
+func init() { file_v1_email_thread_proto_init() }
+func file_v1_email_thread_proto_init() {
+	if File_v1_email_thread_proto != nil {
 		return
 	}
-	file_general_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_thread_proto_rawDesc), len(file_thread_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_v1_email_thread_proto_rawDesc), len(file_v1_email_thread_proto_rawDesc)),
 			NumEnums:      14,
-			NumMessages:   30,
+			NumMessages:   33,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_thread_proto_goTypes,
-		DependencyIndexes: file_thread_proto_depIdxs,
-		EnumInfos:         file_thread_proto_enumTypes,
-		MessageInfos:      file_thread_proto_msgTypes,
+		GoTypes:           file_v1_email_thread_proto_goTypes,
+		DependencyIndexes: file_v1_email_thread_proto_depIdxs,
+		EnumInfos:         file_v1_email_thread_proto_enumTypes,
+		MessageInfos:      file_v1_email_thread_proto_msgTypes,
 	}.Build()
-	File_thread_proto = out.File
-	file_thread_proto_goTypes = nil
-	file_thread_proto_depIdxs = nil
+	File_v1_email_thread_proto = out.File
+	file_v1_email_thread_proto_goTypes = nil
+	file_v1_email_thread_proto_depIdxs = nil
 }

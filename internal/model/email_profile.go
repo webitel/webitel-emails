@@ -67,12 +67,17 @@ type EmailProfile struct {
 	Mailbox              string
 	FetchIntervalSeconds int32
 
-	FlowID        *int64
+	FlowID *int64
+	// FlowName is read from the Flow schema; writes ignore it.
+	FlowName      string
 	AuthType      EmailAuthType
 	OAuthProvider EmailOAuthProvider
 	OAuthClientID string
 	// OAuthConnected is derived from the presence of a stored refresh token.
 	OAuthConnected bool
+	// PasswordSet and OAuthClientSecretSet report stored secrets without exposing them.
+	PasswordSet          bool
+	OAuthClientSecretSet bool
 
 	ConnectionState            EmailConnectionState
 	LastSuccessfulConnectionAt *time.Time
@@ -127,7 +132,8 @@ type EmailProfileFilter struct {
 // EmailConnectionTestResult describes one protocol connection check.
 type EmailConnectionTestResult struct {
 	Success bool
-	Error   string
+	// ErrorID is one of the EmailConnectionError* ids; empty on success.
+	ErrorID string
 }
 
 // EmailProfileTestResult contains independent IMAP and SMTP check results.

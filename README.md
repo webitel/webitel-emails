@@ -84,10 +84,11 @@ releases, a configured Inbound Email Queue and agents allowed to take emails.
 
 ## Read API
 
-`EmailThreads` has six read methods: `ListEmailThreads`, `LocateEmailThread`
-(without messages), `ListEmailThreadMessages`, `LocateEmailThreadMessage`,
-`GetEmailAttachmentLink` and `ListEmailThreadActions`, the action journal of a
-Thread (see [docs/events.md](docs/events.md)).
+`EmailThreadService` (`webitel.email.v1`) has six read methods:
+`ListEmailThreads`, `GetEmailThread` (without messages),
+`ListEmailThreadMessages`, `GetEmailThreadMessage`, `GetEmailAttachmentLink` and
+`ListEmailThreadActions`, the action journal of a Thread (see
+[docs/events.md](docs/events.md)).
 
 - Threads are filtered by `assignment` (`CURRENT`, `HISTORY` or `ALL`, always
   the caller's own), status, profile and contact, and paged by `page`/`size`
@@ -101,7 +102,7 @@ Thread (see [docs/events.md](docs/events.md)).
   to the author of an outbound email; an inbound email never shows them.
 - An outbound email also carries its `author`, `delivery_status` (`PENDING`
   right after Send), `delivery_error_code` with a fixed short `delivery_error`
-  text, and `delivered_at`. `LocateEmailThread` fills `reply_signature`: the
+  text, and `delivered_at`. `GetEmailThread` fills `reply_signature`: the
   profile signature with `${agent_name}` set to the caller's name.
 - A bounce on an outbound email with Bcc, and an auto-reply from an address
   that was only in its Bcc, are shown to the author of that email alone: they
@@ -116,16 +117,15 @@ confirmed by business analysis.
 
 ## Access to Email Threads
 
-The `EmailThreads` API is authorized in two steps. The gRPC interceptor first
-checks the caller's role for the `email_thread` object class: read methods need
-`read`; binding or unbinding a contact and `SendEmailReply` need `update`;
+The `EmailThreadService` API is authorized in two steps. The gRPC interceptor
+first checks the caller's role for the `email_thread` object class: read methods
+need `read`; binding or unbinding a contact and `SendEmailReply` need `update`;
 `CreateEmailThread` and `ListEmailSenderProfiles` need `create`;
 `UploadEmailAttachment` needs `read`, and the service adds `create` or `update`.
-Without it the call
-fails with `PermissionDenied` before reaching the service. The class must be
-registered in `directory.wbt_class` and granted to operator roles, or every
-call is refused. The `SuperRead` permission only lifts that check; it never
-opens a Thread the caller may not see.
+Without it the call fails with `PermissionDenied` before reaching the service.
+The class must be registered in `directory.wbt_class` and granted to operator
+roles, or every call is refused. The `SuperRead` permission only lifts that
+check; it never opens a Thread the caller may not see.
 
 The service then decides per Thread. A user sees a regular Thread of their
 domain that has a complete message when they are its current agent or took it

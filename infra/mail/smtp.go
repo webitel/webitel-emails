@@ -92,7 +92,7 @@ func (c *smtpClient) Test(ctx context.Context, connection SMTPConnection) error 
 		return err
 	}
 	if err := client.Auth(auth); err != nil {
-		return fmt.Errorf("smtp: authenticate: %w", err)
+		return fmt.Errorf("smtp: authenticate: %w: %w", ErrAuthFailed, err)
 	}
 	if err := client.Quit(); err != nil {
 		return fmt.Errorf("smtp: quit: %w", err)
@@ -115,7 +115,7 @@ func startSMTP(
 	case model.EmailConnectionSecurityTLS:
 		tlsConnection := tls.Client(conn, tlsConfig)
 		if err := tlsConnection.HandshakeContext(ctx); err != nil {
-			return nil, fmt.Errorf("smtp: TLS handshake: %w", err)
+			return nil, fmt.Errorf("smtp: TLS handshake: %w: %w", ErrTLSFailed, err)
 		}
 		conn = tlsConnection
 	case model.EmailConnectionSecurityStartTLS:
@@ -141,7 +141,7 @@ func startSMTP(
 		}
 		if err := client.StartTLS(tlsConfig); err != nil {
 			client.Close()
-			return nil, fmt.Errorf("smtp: start TLS: %w", err)
+			return nil, fmt.Errorf("smtp: start TLS: %w: %w", ErrTLSFailed, err)
 		}
 	}
 
