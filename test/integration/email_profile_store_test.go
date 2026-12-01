@@ -7,6 +7,8 @@ import (
 	"slices"
 	"testing"
 
+	kiterrors "github.com/webitel/webitel-go-kit/pkg/errors"
+
 	"github.com/webitel/webitel-emails/internal/model"
 	"github.com/webitel/webitel-emails/internal/store"
 	storepostgres "github.com/webitel/webitel-emails/internal/store/postgres"
@@ -127,6 +129,38 @@ func TestEmailProfileStoreSearchAndFields(t *testing.T) {
 		}
 	})
 
+	t.Run("groups, schema and secret presence", func(t *testing.T) {
+		if _, err := db.Exec(ctx, `INSERT INTO flow.acr_routing_scheme (id, domain_id, name)
+VALUES (7, 1, 'Inbound'), (8, 2, 'Foreign') ON CONFLICT (id) DO NOTHING`); err != nil {
+			t.Fatalf("seed schemas: %v", err)
+		}
+		withSchema := create(t, "With schema")
+		foreign := create(t, "Foreign schema")
+		for id, flowID := range map[int64]int64{withSchema.ID: 7, foreign.ID: 8} {
+			if _, err := db.Exec(ctx, `UPDATE email.profile SET flow_id = $1 WHERE id = $2`, flowID, id); err != nil {
+				t.Fatalf("set flow: %v", err)
+			}
+		}
+
+		got, err := profiles.LocateFields(ctx, domainID, withSchema.ID, []string{"auth", "schema"})
+		if err != nil {
+			t.Fatalf("locate: %v", err)
+		}
+		if got.FlowName != "Inbound" || !got.PasswordSet || got.OAuthClientSecretSet ||
+			got.Username != "box" || got.IMAPHost != "" || got.Name != "" {
+			t.Fatalf("projection = %+v; want auth and schema only", got)
+		}
+
+		other, err := profiles.Locate(ctx, domainID, foreign.ID)
+		if err != nil || other.FlowName != "" || other.FlowID == nil {
+			t.Fatalf("foreign schema = %+v, %v; want id without name", other, err)
+		}
+
+		if _, _, err := profiles.List(ctx, domainID, model.EmailProfileFilter{Sort: "-connection.state"}); err != nil {
+			t.Fatalf("sort by connection.state: %v", err)
+		}
+	})
+
 	t.Run("update writes the named settings", func(t *testing.T) {
 		current := create(t, "Before")
 		changed := *current
@@ -134,10 +168,21 @@ func TestEmailProfileStoreSearchAndFields(t *testing.T) {
 		changed.FetchIntervalSeconds = 60
 
 		updated, err := profiles.Update(ctx, store.UpdateEmailProfileParams{
-			DomainID: domainID, ID: current.ID, Profile: &changed,
+			DomainID: domainID, ID: current.ID, Version: current.UpdatedAt, Profile: &changed,
 		})
 		if err != nil {
 			t.Fatalf("update: %v", err)
+		}
+
+		// The read version is stale now: the row stays as the first update left it.
+		changed.Name = "Stale"
+		if _, err := profiles.Update(ctx, store.UpdateEmailProfileParams{
+			DomainID: domainID, ID: current.ID, Version: current.UpdatedAt, Profile: &changed,
+		}); kiterrors.ID(err) != "store.email_profile.not_found" {
+			t.Fatalf("stale update: err = %v, want not found", err)
+		}
+		if stored, err := profiles.Locate(ctx, domainID, current.ID); err != nil || stored.Name != "After" {
+			t.Fatalf("after stale update: %+v, %v", stored, err)
 		}
 		if updated.Name != "After" || updated.FetchIntervalSeconds != 60 || updated.EmailAddress != current.EmailAddress {
 			t.Fatalf("updated profile = %+v", updated)

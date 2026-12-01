@@ -9,7 +9,7 @@ import (
 
 	kiterrors "github.com/webitel/webitel-go-kit/pkg/errors"
 
-	emailpb "github.com/webitel/webitel-emails/api/email"
+	emailpb "github.com/webitel/webitel-emails/api/email/v1"
 	"github.com/webitel/webitel-emails/internal/auth"
 )
 
