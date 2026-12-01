@@ -3,6 +3,7 @@ module github.com/webitel/webitel-emails
 go 1.26
 
 require (
+	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20260825204119-511051f7f437.2
 	buf.build/gen/go/webitel/storage/grpc/go v1.6.2-20260416145217-1eca20df18d4.1
 	buf.build/gen/go/webitel/storage/protocolbuffers/go v1.36.12-20260416145217-1eca20df18d4.2
 	buf.build/gen/go/webitel/webitel-go/grpc/go v1.6.2-20260528093848-00aedb783a79.1
