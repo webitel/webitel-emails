@@ -104,11 +104,11 @@ confirmed by business analysis.
 
 ## Access to Email Threads
 
-The `EmailThreads` API is authorized in two steps. The gRPC interceptor first
-checks the caller's role for the `email_thread` object class: read methods need
-`read`, and binding or unbinding a contact needs `update`; without it the call
-fails with `PermissionDenied` before reaching the service. The class must be
-registered in `directory.wbt_class` and granted to operator roles, or every
+The `EmailThreadService` API is authorized in two steps. The gRPC interceptor
+first checks the caller's role for the `email_thread` object class: read methods
+need `read`, and binding or unbinding a contact needs `update`; without it the
+call fails with `PermissionDenied` before reaching the service. The class must
+be registered in `directory.wbt_class` and granted to operator roles, or every
 call is refused. The `SuperRead` permission only lifts that check; it never
 opens a Thread the caller may not see.
 
