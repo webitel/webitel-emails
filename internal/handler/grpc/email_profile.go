@@ -4,6 +4,7 @@ import (
 	"context"
 
 	kiterrors "github.com/webitel/webitel-go-kit/pkg/errors"
+	"google.golang.org/protobuf/reflect/protoreflect"
 
 	emailpb "github.com/webitel/webitel-emails/api/email/v1"
 	"github.com/webitel/webitel-emails/internal/auth"
@@ -32,6 +33,9 @@ func (s *EmailProfileServer) ListEmailProfiles(
 ) (*emailpb.ListEmailProfilesResponse, error) {
 	session, err := emailProfileSession(ctx)
 	if err != nil {
+		return nil, err
+	}
+	if err := validateEmailProfileFields(req.GetFields()); err != nil {
 		return nil, err
 	}
 
@@ -64,6 +68,9 @@ func (s *EmailProfileServer) GetEmailProfile(
 		return nil, err
 	}
 	if err := validateEmailProfileID(req.GetId()); err != nil {
+		return nil, err
+	}
+	if err := validateEmailProfileFields(req.GetFields()); err != nil {
 		return nil, err
 	}
 
@@ -265,6 +272,18 @@ func validateEmailProfileGroups(profile *emailpb.EmailProfile) error {
 	default:
 		return nil
 	}
+}
+
+// validateEmailProfileFields accepts only top-level field names of EmailProfile.
+func validateEmailProfileFields(fields []string) error {
+	known := (&emailpb.EmailProfile{}).ProtoReflect().Descriptor().Fields()
+	for _, name := range fields {
+		if known.ByName(protoreflect.Name(name)) == nil {
+			return invalidEmailProfileRequest("fields_invalid", "unknown field "+name)
+		}
+	}
+
+	return nil
 }
 
 func invalidEmailProfileRequest(id, message string) error {
