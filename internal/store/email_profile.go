@@ -3,6 +3,7 @@ package store
 
 import (
 	"context"
+	"time"
 
 	kiterrors "github.com/webitel/webitel-go-kit/pkg/errors"
 	"google.golang.org/grpc/codes"
@@ -30,14 +31,15 @@ type CreateEmailProfileParams struct {
 // UpdateEmailProfileParams replaces writable settings of profile ID; a nil
 // secret keeps the stored one where the auth settings still allow it.
 type UpdateEmailProfileParams struct {
-	DomainID          int64
-	UserID            int64
-	ID                int64
+	DomainID int64
+	UserID   int64
+	ID       int64
+	// Version is the updated_at the profile was read at; a newer stored one
+	// leaves the row as is and the update reports not found.
+	Version           time.Time
 	Profile           *model.EmailProfile
 	Password          []byte
 	OAuthClientSecret []byte
-	// AllowSend nil keeps the stored value.
-	AllowSend *bool
 }
 
 // EmailProfileOAuthCredentials contains encrypted OAuth values loaded only for
@@ -53,6 +55,8 @@ type EmailProfileStore interface {
 	List(ctx context.Context, domainID int64, filter model.EmailProfileFilter) ([]*model.EmailProfile, bool, error)
 	// Locate returns a profile only when it belongs to the requested domain.
 	Locate(ctx context.Context, domainID, id int64) (*model.EmailProfile, error)
+	// LocateFields is Locate limited to the named top-level API fields; none means all.
+	LocateFields(ctx context.Context, domainID, id int64, fields []string) (*model.EmailProfile, error)
 	// Create stores a profile owned by params.DomainID and records params.UserID as its author.
 	Create(ctx context.Context, params CreateEmailProfileParams) (*model.EmailProfile, error)
 	// Update replaces writable profile settings within a domain.

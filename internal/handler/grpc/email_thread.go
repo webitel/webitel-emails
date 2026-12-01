@@ -5,16 +5,16 @@ import (
 
 	kiterrors "github.com/webitel/webitel-go-kit/pkg/errors"
 
-	emailpb "github.com/webitel/webitel-emails/api/email"
+	emailpb "github.com/webitel/webitel-emails/api/email/v1"
 	"github.com/webitel/webitel-emails/internal/auth"
 	"github.com/webitel/webitel-emails/internal/model"
 	"github.com/webitel/webitel-emails/internal/service"
 )
 
-// EmailThreadsServer exposes Email Threads: reading them and the manual contact
+// EmailThreadServer exposes Email Threads: reading them and the manual contact
 // decisions of their agent.
-type EmailThreadsServer struct {
-	emailpb.UnimplementedEmailThreadsServer
+type EmailThreadServer struct {
+	emailpb.UnimplementedEmailThreadServiceServer
 
 	service    *service.EmailThreadService
 	reads      *service.EmailThreadReadService
@@ -23,27 +23,27 @@ type EmailThreadsServer struct {
 	deliveries *service.EmailDeliveryService
 }
 
-var _ emailpb.EmailThreadsServer = (*EmailThreadsServer)(nil)
+var _ emailpb.EmailThreadServiceServer = (*EmailThreadServer)(nil)
 
-// NewEmailThreadsServer creates the Email Thread gRPC handler.
-func NewEmailThreadsServer(
+// NewEmailThreadServer creates the Email Thread gRPC handler.
+func NewEmailThreadServer(
 	threadService *service.EmailThreadService,
 	readService *service.EmailThreadReadService,
 	uploadService *service.EmailAttachmentUploadService,
 	sendService *service.EmailSendService,
 	deliveryService *service.EmailDeliveryService,
-) *EmailThreadsServer {
-	return &EmailThreadsServer{
+) *EmailThreadServer {
+	return &EmailThreadServer{
 		service: threadService, reads: readService, uploads: uploadService, sends: sendService,
 		deliveries: deliveryService,
 	}
 }
 
 // RetryEmailDelivery queues a failed outbound email of the caller again.
-func (s *EmailThreadsServer) RetryEmailDelivery(
+func (s *EmailThreadServer) RetryEmailDelivery(
 	ctx context.Context,
 	req *emailpb.RetryEmailDeliveryRequest,
-) (*emailpb.EmailDeliveryReceipt, error) {
+) (*emailpb.RetryEmailDeliveryResponse, error) {
 	session, err := emailThreadSession(ctx)
 	if err != nil {
 		return nil, err
@@ -57,15 +57,17 @@ func (s *EmailThreadsServer) RetryEmailDelivery(
 		return nil, err
 	}
 
-	return deliveryReceiptToProto(receipt), nil
+	return &emailpb.RetryEmailDeliveryResponse{
+		MessageId: receipt.MessageID, DeliveryStatus: deliveryStatusToProto[receipt.Status], DeliveryVersion: receipt.Version,
+	}, nil
 }
 
 // CancelEmailDelivery stops an outbound email of the caller before the server may
 // have it.
-func (s *EmailThreadsServer) CancelEmailDelivery(
+func (s *EmailThreadServer) CancelEmailDelivery(
 	ctx context.Context,
 	req *emailpb.CancelEmailDeliveryRequest,
-) (*emailpb.EmailDeliveryReceipt, error) {
+) (*emailpb.CancelEmailDeliveryResponse, error) {
 	session, err := emailThreadSession(ctx)
 	if err != nil {
 		return nil, err
@@ -78,17 +80,13 @@ func (s *EmailThreadsServer) CancelEmailDelivery(
 		return nil, err
 	}
 
-	return deliveryReceiptToProto(receipt), nil
-}
-
-func deliveryReceiptToProto(r *service.DeliveryReceipt) *emailpb.EmailDeliveryReceipt {
-	return &emailpb.EmailDeliveryReceipt{
-		MessageId: r.MessageID, DeliveryStatus: deliveryStatusToProto[r.Status], DeliveryVersion: r.Version,
-	}
+	return &emailpb.CancelEmailDeliveryResponse{
+		MessageId: receipt.MessageID, DeliveryStatus: deliveryStatusToProto[receipt.Status], DeliveryVersion: receipt.Version,
+	}, nil
 }
 
 // CreateEmailThread starts a Thread with an outbound email of the caller.
-func (s *EmailThreadsServer) CreateEmailThread(
+func (s *EmailThreadServer) CreateEmailThread(
 	ctx context.Context,
 	req *emailpb.CreateEmailThreadRequest,
 ) (*emailpb.CreateEmailThreadResponse, error) {
@@ -118,10 +116,10 @@ func (s *EmailThreadsServer) CreateEmailThread(
 }
 
 // ListEmailSenderProfiles returns the profiles a new email may be sent from.
-func (s *EmailThreadsServer) ListEmailSenderProfiles(
+func (s *EmailThreadServer) ListEmailSenderProfiles(
 	ctx context.Context,
 	_ *emailpb.ListEmailSenderProfilesRequest,
-) (*emailpb.EmailSenderProfileList, error) {
+) (*emailpb.ListEmailSenderProfilesResponse, error) {
 	session, err := emailThreadSession(ctx)
 	if err != nil {
 		return nil, err
@@ -139,14 +137,14 @@ func (s *EmailThreadsServer) ListEmailSenderProfiles(
 		})
 	}
 
-	return &emailpb.EmailSenderProfileList{Items: items}, nil
+	return &emailpb.ListEmailSenderProfilesResponse{Items: items}, nil
 }
 
 // SendEmailReply queues a reply of the caller in a Thread.
-func (s *EmailThreadsServer) SendEmailReply(
+func (s *EmailThreadServer) SendEmailReply(
 	ctx context.Context,
 	req *emailpb.SendEmailReplyRequest,
-) (*emailpb.EmailMessage, error) {
+) (*emailpb.SendEmailReplyResponse, error) {
 	session, err := emailThreadSession(ctx)
 	if err != nil {
 		return nil, err
@@ -164,14 +162,14 @@ func (s *EmailThreadsServer) SendEmailReply(
 		return nil, err
 	}
 
-	return emailMessageToProto(message), nil
+	return &emailpb.SendEmailReplyResponse{EmailMessage: emailMessageToProto(message)}, nil
 }
 
 // UploadEmailAttachment stores a file for an outbound email of the caller.
-func (s *EmailThreadsServer) UploadEmailAttachment(
+func (s *EmailThreadServer) UploadEmailAttachment(
 	ctx context.Context,
 	req *emailpb.UploadEmailAttachmentRequest,
-) (*emailpb.EmailAttachmentUpload, error) {
+) (*emailpb.UploadEmailAttachmentResponse, error) {
 	session, err := emailThreadSession(ctx)
 	if err != nil {
 		return nil, err
@@ -186,7 +184,7 @@ func (s *EmailThreadsServer) UploadEmailAttachment(
 		return nil, err
 	}
 
-	return &emailpb.EmailAttachmentUpload{
+	return &emailpb.UploadEmailAttachmentResponse{
 		Reference: upload.Reference.String(),
 		FileName:  upload.FileName,
 		MimeType:  upload.MimeType,
@@ -196,10 +194,10 @@ func (s *EmailThreadsServer) UploadEmailAttachment(
 }
 
 // ListEmailThreads returns one page of the caller's Threads.
-func (s *EmailThreadsServer) ListEmailThreads(
+func (s *EmailThreadServer) ListEmailThreads(
 	ctx context.Context,
 	req *emailpb.ListEmailThreadsRequest,
-) (*emailpb.EmailThreadList, error) {
+) (*emailpb.ListEmailThreadsResponse, error) {
 	session, err := emailThreadSession(ctx)
 	if err != nil {
 		return nil, err
@@ -219,14 +217,14 @@ func (s *EmailThreadsServer) ListEmailThreads(
 		items = append(items, emailThreadToProto(view))
 	}
 
-	return &emailpb.EmailThreadList{Items: items, Next: next}, nil
+	return &emailpb.ListEmailThreadsResponse{Items: items, Next: next}, nil
 }
 
-// LocateEmailThread returns one Thread the caller may see.
-func (s *EmailThreadsServer) LocateEmailThread(
+// GetEmailThread returns one Thread the caller may see.
+func (s *EmailThreadServer) GetEmailThread(
 	ctx context.Context,
-	req *emailpb.LocateEmailThreadRequest,
-) (*emailpb.EmailThread, error) {
+	req *emailpb.GetEmailThreadRequest,
+) (*emailpb.GetEmailThreadResponse, error) {
 	session, err := emailThreadSession(ctx)
 	if err != nil {
 		return nil, err
@@ -237,15 +235,15 @@ func (s *EmailThreadsServer) LocateEmailThread(
 		return nil, err
 	}
 
-	return emailThreadToProto(view), nil
+	return &emailpb.GetEmailThreadResponse{EmailThread: emailThreadToProto(view)}, nil
 }
 
 // ListEmailThreadMessages returns one page of the emails of a Thread the caller
 // may see.
-func (s *EmailThreadsServer) ListEmailThreadMessages(
+func (s *EmailThreadServer) ListEmailThreadMessages(
 	ctx context.Context,
 	req *emailpb.ListEmailThreadMessagesRequest,
-) (*emailpb.EmailMessageList, error) {
+) (*emailpb.ListEmailThreadMessagesResponse, error) {
 	session, err := emailThreadSession(ctx)
 	if err != nil {
 		return nil, err
@@ -271,12 +269,12 @@ func (s *EmailThreadsServer) ListEmailThreadMessages(
 		items = append(items, emailMessageToProto(message))
 	}
 
-	return &emailpb.EmailMessageList{Items: items, Next: nextCursor != "", NextCursor: nextCursor}, nil
+	return &emailpb.ListEmailThreadMessagesResponse{Items: items, Next: nextCursor != "", NextCursor: nextCursor}, nil
 }
 
 // GetEmailAttachmentLink returns a short-lived download link to a stored
 // attachment of an email the caller may see. The link is never logged.
-func (s *EmailThreadsServer) GetEmailAttachmentLink(
+func (s *EmailThreadServer) GetEmailAttachmentLink(
 	ctx context.Context,
 	req *emailpb.GetEmailAttachmentLinkRequest,
 ) (*emailpb.GetEmailAttachmentLinkResponse, error) {
@@ -297,10 +295,10 @@ func (s *EmailThreadsServer) GetEmailAttachmentLink(
 
 // ListEmailThreadActions returns one page of the recorded transitions of a Thread
 // the caller may see.
-func (s *EmailThreadsServer) ListEmailThreadActions(
+func (s *EmailThreadServer) ListEmailThreadActions(
 	ctx context.Context,
 	req *emailpb.ListEmailThreadActionsRequest,
-) (*emailpb.EmailThreadActionList, error) {
+) (*emailpb.ListEmailThreadActionsResponse, error) {
 	session, err := emailThreadSession(ctx)
 	if err != nil {
 		return nil, err
@@ -320,14 +318,14 @@ func (s *EmailThreadsServer) ListEmailThreadActions(
 		items = append(items, emailThreadActionToProto(action))
 	}
 
-	return &emailpb.EmailThreadActionList{Items: items, Next: nextCursor != "", NextCursor: nextCursor}, nil
+	return &emailpb.ListEmailThreadActionsResponse{Items: items, Next: nextCursor != "", NextCursor: nextCursor}, nil
 }
 
-// LocateEmailThreadMessage returns one email of a Thread the caller may see.
-func (s *EmailThreadsServer) LocateEmailThreadMessage(
+// GetEmailThreadMessage returns one email of a Thread the caller may see.
+func (s *EmailThreadServer) GetEmailThreadMessage(
 	ctx context.Context,
-	req *emailpb.LocateEmailThreadMessageRequest,
-) (*emailpb.EmailMessage, error) {
+	req *emailpb.GetEmailThreadMessageRequest,
+) (*emailpb.GetEmailThreadMessageResponse, error) {
 	session, err := emailThreadSession(ctx)
 	if err != nil {
 		return nil, err
@@ -339,18 +337,18 @@ func (s *EmailThreadsServer) LocateEmailThreadMessage(
 	}
 	s.markManualRetry(session, message)
 
-	return emailMessageToProto(message), nil
+	return &emailpb.GetEmailThreadMessageResponse{EmailMessage: emailMessageToProto(message)}, nil
 }
 
 // markManualRetry fills manual_retry_available of emails the caller reads.
-func (s *EmailThreadsServer) markManualRetry(session *auth.Session, messages ...*model.EmailMessageView) {
+func (s *EmailThreadServer) markManualRetry(session *auth.Session, messages ...*model.EmailMessageView) {
 	if s.deliveries != nil {
 		s.deliveries.MarkManualRetry(session, messages...)
 	}
 }
 
 // BindEmailThreadContact links a Thread to an existing Contact of the caller's domain.
-func (s *EmailThreadsServer) BindEmailThreadContact(
+func (s *EmailThreadServer) BindEmailThreadContact(
 	ctx context.Context,
 	req *emailpb.BindEmailThreadContactRequest,
 ) (*emailpb.BindEmailThreadContactResponse, error) {
@@ -373,7 +371,7 @@ func (s *EmailThreadsServer) BindEmailThreadContact(
 }
 
 // UnbindEmailThreadContact removes the Contact selected for a Thread.
-func (s *EmailThreadsServer) UnbindEmailThreadContact(
+func (s *EmailThreadServer) UnbindEmailThreadContact(
 	ctx context.Context,
 	req *emailpb.UnbindEmailThreadContactRequest,
 ) (*emailpb.UnbindEmailThreadContactResponse, error) {

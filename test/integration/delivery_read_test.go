@@ -10,7 +10,7 @@ import (
 
 	"google.golang.org/grpc/codes"
 
-	emailpb "github.com/webitel/webitel-emails/api/email"
+	emailpb "github.com/webitel/webitel-emails/api/email/v1"
 	"github.com/webitel/webitel-emails/infra/mail/mailtest"
 	"github.com/webitel/webitel-emails/internal/event"
 	storepostgres "github.com/webitel/webitel-emails/internal/store/postgres"
@@ -19,11 +19,11 @@ import (
 // read is one email as the read API gives it to a user.
 func (e *commandEnv) read(token string, threadID, messageID int64) *emailpb.EmailMessage {
 	e.t.Helper()
-	m, err := e.client.LocateEmailThreadMessage(by(token), &emailpb.LocateEmailThreadMessageRequest{ThreadId: threadID, MessageId: messageID})
+	m, err := e.client.GetEmailThreadMessage(by(token), &emailpb.GetEmailThreadMessageRequest{ThreadId: threadID, MessageId: messageID})
 	if err != nil {
 		e.t.Fatal(err)
 	}
-	return m
+	return m.GetEmailMessage()
 }
 
 func (e *commandEnv) page(token string, threadID int64) []int64 {

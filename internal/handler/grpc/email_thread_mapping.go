@@ -3,7 +3,7 @@ package grpc
 import (
 	kiterrors "github.com/webitel/webitel-go-kit/pkg/errors"
 
-	emailpb "github.com/webitel/webitel-emails/api/email"
+	emailpb "github.com/webitel/webitel-emails/api/email/v1"
 	"github.com/webitel/webitel-emails/internal/model"
 	"github.com/webitel/webitel-emails/internal/service"
 )
@@ -297,4 +297,12 @@ func addressesToProto(addresses []model.EmailAddress) []*emailpb.EmailAddress {
 	}
 
 	return out
+}
+
+func int64Value(value *int64) int64 {
+	if value == nil {
+		return 0
+	}
+
+	return *value
 }

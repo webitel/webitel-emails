@@ -21,7 +21,7 @@ import (
 	"google.golang.org/grpc/test/bufconn"
 	"google.golang.org/protobuf/proto"
 
-	emailpb "github.com/webitel/webitel-emails/api/email"
+	emailpb "github.com/webitel/webitel-emails/api/email/v1"
 	"github.com/webitel/webitel-emails/config"
 	"github.com/webitel/webitel-emails/infra/mail/mailtest"
 	"github.com/webitel/webitel-emails/infra/server/grpc/interceptors"
@@ -52,7 +52,7 @@ func (a tokenAuth) AuthorizeFromContext(ctx context.Context, _ string, _ auth.Ac
 type commandEnv struct {
 	*deliveryEnv
 	cfg    *config.Config
-	client emailpb.EmailThreadsClient
+	client emailpb.EmailThreadServiceClient
 }
 
 func newCommandEnv(t *testing.T, smtp mailtest.Config, delays ...time.Duration) *commandEnv {
@@ -76,7 +76,7 @@ func newCommandEnvWith(t *testing.T, smtp mailtest.Config, enabled bool, delays 
 	}
 	server := grpc.NewServer(grpc.ChainUnaryInterceptor(
 		kitinterceptors.UnaryServerErrorInterceptor(), interceptors.NewUnaryAuthInterceptor(sessions)))
-	emailpb.RegisterEmailThreadsServer(server, handler.NewEmailThreadsServer(nil, reads, nil, nil,
+	emailpb.RegisterEmailThreadServiceServer(server, handler.NewEmailThreadServer(nil, reads, nil, nil,
 		service.NewEmailDeliveryService(env.cfg, env.deliveries)))
 	listener := bufconn.Listen(1 << 20)
 	go func() { _ = server.Serve(listener) }()
@@ -88,7 +88,7 @@ func newCommandEnvWith(t *testing.T, smtp mailtest.Config, enabled bool, delays 
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = conn.Close() })
-	env.client = emailpb.NewEmailThreadsClient(conn)
+	env.client = emailpb.NewEmailThreadServiceClient(conn)
 
 	return env
 }
@@ -108,12 +108,12 @@ SELECT delivery_version, delivery_manual_retry_count, delivery_series_start_atte
 	return version, manual, start
 }
 
-func (e *commandEnv) retry(token string, threadID, messageID, version, attemptID int64) (*emailpb.EmailDeliveryReceipt, error) {
+func (e *commandEnv) retry(token string, threadID, messageID, version, attemptID int64) (*emailpb.RetryEmailDeliveryResponse, error) {
 	return e.client.RetryEmailDelivery(by(token), &emailpb.RetryEmailDeliveryRequest{ThreadId: threadID, MessageId: messageID,
 		ExpectedDeliveryVersion: proto.Int64(version), AttemptId: attemptID})
 }
 
-func (e *commandEnv) cancel(token string, threadID, messageID, version int64) (*emailpb.EmailDeliveryReceipt, error) {
+func (e *commandEnv) cancel(token string, threadID, messageID, version int64) (*emailpb.CancelEmailDeliveryResponse, error) {
 	return e.client.CancelEmailDelivery(by(token), &emailpb.CancelEmailDeliveryRequest{ThreadId: threadID, MessageId: messageID,
 		ExpectedDeliveryVersion: proto.Int64(version)})
 }

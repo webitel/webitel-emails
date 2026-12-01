@@ -19,9 +19,9 @@ plugins:
 
   # Generate Webitel service metadata such as objclass and method access.
   - local: ["go", "run", "github.com/webitel/webitel-go-kit/cmd/protoc-gen-go-webitel@v0.0.20"]
-    out: api/email
+    out: api/email/v1
 
 inputs:
   - git_repo: "https://github.com/webitel/protos"
-    branch: "main"
+    branch: "feature/EM-29-email-delivery-retry"
     subdir: email

@@ -19,7 +19,7 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
 
-	emailpb "github.com/webitel/webitel-emails/api/email"
+	emailpb "github.com/webitel/webitel-emails/api/email/v1"
 	"github.com/webitel/webitel-emails/config"
 	"github.com/webitel/webitel-emails/infra/server/grpc/interceptors"
 	storageinfra "github.com/webitel/webitel-emails/infra/storage"
@@ -247,7 +247,7 @@ func (l linker) Link(context.Context, int64, int64) (string, time.Time, error) {
 }
 
 type harness struct {
-	client  emailpb.EmailThreadsClient
+	client  emailpb.EmailThreadServiceClient
 	threads *threadStore
 	sent    *sendUoW
 	logs    *bytes.Buffer
@@ -279,7 +279,7 @@ func start(t *testing.T, links linker) harness {
 		kitinterceptors.UnaryServerErrorInterceptor(),
 		interceptors.NewUnaryAuthInterceptor(fakeAuth{sessions: sessions}),
 	))
-	emailpb.RegisterEmailThreadsServer(server, handler.NewEmailThreadsServer(
+	emailpb.RegisterEmailThreadServiceServer(server, handler.NewEmailThreadServer(
 		service.NewEmailThreadService(threads, reads, contacts{}),
 		readService,
 		service.NewEmailAttachmentUploadService(outboundCfg, uploader{}, uploadStore{}),
@@ -299,7 +299,7 @@ func start(t *testing.T, links linker) harness {
 	}
 	t.Cleanup(func() { _ = conn.Close() })
 
-	return harness{client: emailpb.NewEmailThreadsClient(conn), threads: threads, sent: sent, logs: logs}
+	return harness{client: emailpb.NewEmailThreadServiceClient(conn), threads: threads, sent: sent, logs: logs}
 }
 
 func as(token string) context.Context {
@@ -309,10 +309,10 @@ func as(token string) context.Context {
 func TestEmailThreadsAuthorization(t *testing.T) {
 	h := start(t, linker{})
 
-	if _, err := h.client.LocateEmailThread(as("reader"), &emailpb.LocateEmailThreadRequest{ThreadId: 1}); err != nil {
+	if _, err := h.client.GetEmailThread(as("reader"), &emailpb.GetEmailThreadRequest{ThreadId: 1}); err != nil {
 		t.Fatalf("read with email_thread:read: %v", err)
 	}
-	if _, err := h.client.LocateEmailThread(as("no-scope"), &emailpb.LocateEmailThreadRequest{ThreadId: 1}); status.Code(err) != codes.PermissionDenied {
+	if _, err := h.client.GetEmailThread(as("no-scope"), &emailpb.GetEmailThreadRequest{ThreadId: 1}); status.Code(err) != codes.PermissionDenied {
 		t.Fatalf("read without the scope: %v", err)
 	}
 	bind := &emailpb.BindEmailThreadContactRequest{ThreadId: 1, ContactId: 5}
@@ -344,12 +344,14 @@ func TestEmailThreadsAuthorization(t *testing.T) {
 	if _, err := h.client.SendEmailReply(as("reader"), send); status.Code(err) != codes.PermissionDenied || h.sent.stores != 0 {
 		t.Fatalf("send with read only: %v, stored %d", err, h.sent.stores)
 	}
-	sent, err := h.client.SendEmailReply(as("writer"), send)
+	sentResp, err := h.client.SendEmailReply(as("writer"), send)
+	sent := sentResp.GetEmailMessage()
 	if err != nil || sent.GetDeliveryStatus() != emailpb.EmailDeliveryStatus_EMAIL_DELIVERY_STATUS_PENDING ||
 		sent.GetSubject() != "Re: Order" || h.sent.message.ThreadID != 1 || h.sent.message.InReplyTo != "parent@x" {
 		t.Fatalf("send with update: %v, %v", sent, err)
 	}
-	again, err := h.client.SendEmailReply(as("writer"), send)
+	againResp, err := h.client.SendEmailReply(as("writer"), send)
+	again := againResp.GetEmailMessage()
 	if err != nil || again.GetId() != sent.GetId() || again.GetDeliveryStatus() != sent.GetDeliveryStatus() || h.sent.stores != 1 {
 		t.Fatalf("replay: %v, %v, stored %d", again, err, h.sent.stores)
 	}
@@ -377,7 +379,7 @@ func TestEmailThreadsAuthorization(t *testing.T) {
 	}
 
 	// SuperRead passes the object class check but never the visibility boundary.
-	if _, err := h.client.LocateEmailThread(as("superread"), &emailpb.LocateEmailThreadRequest{ThreadId: 1}); status.Code(err) != codes.NotFound {
+	if _, err := h.client.GetEmailThread(as("superread"), &emailpb.GetEmailThreadRequest{ThreadId: 1}); status.Code(err) != codes.NotFound {
 		t.Fatalf("SuperRead opened a thread: %v", err)
 	}
 }
@@ -391,7 +393,7 @@ func TestEmailThreadsErrorCodes(t *testing.T) {
 		want codes.Code
 	}{
 		"invisible thread": {func() error {
-			_, err := h.client.LocateEmailThread(ctx, &emailpb.LocateEmailThreadRequest{ThreadId: 3})
+			_, err := h.client.GetEmailThread(ctx, &emailpb.GetEmailThreadRequest{ThreadId: 3})
 			return err
 		}, codes.NotFound},
 		"contact of a history thread": {func() error {
