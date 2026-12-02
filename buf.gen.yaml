@@ -23,5 +23,5 @@ plugins:
 
 inputs:
   - git_repo: "https://github.com/webitel/protos"
-    branch: "feature/EM-26-email-workspace-events"
+    branch: "feature/EM-28-email-outbound"
     subdir: email
