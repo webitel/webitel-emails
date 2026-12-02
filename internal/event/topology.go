@@ -8,10 +8,10 @@ const (
 	ExchangeType = "topic"
 
 	// Declared by flow_manager, documented in docs/events.md.
-	InboundMessageQueue                = "flow.email.inbound"
-	InboundMessageDeadLetterExchange   = "email.events.dlx"
-	InboundMessageDeadLetterQueue      = "flow.email.inbound.dlq"
-	DefaultInboundMessageDeliveryLimit = 20
+	InboundMessageQueue              = "flow.email.inbound"
+	InboundMessageDeadLetterExchange = "flow.email.inbound.dlx"
+	InboundMessageDeadLetterQueue    = "flow.email.inbound.dlq"
+	InboundMessageDeliveryLimit      = 20
 
 	ContentType = "application/json"
 )
