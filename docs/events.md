@@ -31,9 +31,9 @@ parameters fails the channel, so both sides use exactly these values.
 | Object | Declared by | Parameters |
 |---|---|---|
 | Exchange `email.events` | email-service, flow_manager, engine | `topic` |
-| Queue `flow.email.inbound` | flow_manager | `x-queue-type = quorum`, `x-dead-letter-exchange = email.events.dlx`, `x-delivery-limit` (default 20); bound to `email.events` with `email.message.inbound.v1` |
-| Exchange `email.events.dlx` | flow_manager | `fanout` |
-| Queue `flow.email.inbound.dlq` | flow_manager | `x-queue-type = quorum`; bound to `email.events.dlx` without a routing key |
+| Queue `flow.email.inbound` | flow_manager | `x-queue-type = quorum`, `x-dead-letter-exchange = flow.email.inbound.dlx`, `x-delivery-limit = 20` (a `delivery-limit` policy can only lower it); bound to `email.events` with `email.message.inbound.v1` |
+| Exchange `flow.email.inbound.dlx` | flow_manager | `fanout`; only `flow.email.inbound` dead-letters into it |
+| Queue `flow.email.inbound.dlq` | flow_manager | `x-queue-type = quorum`; bound to `flow.email.inbound.dlx` without a routing key |
 
 `engine` binds the queues of its nodes to the same exchange for the Workspace
 events below, one key per user, never to `email.message.inbound.v1`.
