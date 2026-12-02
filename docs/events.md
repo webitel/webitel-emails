@@ -63,7 +63,7 @@ parameters fails the channel, so both sides use exactly these values.
 | `received_at` | RFC 3339, UTC | IMAP receive time |
 | `from`, `sender`, `reply_to`, `to`, `cc` | array of `{address, name}` | Header order; Bcc is never sent |
 | `body_text` | string | Plain text; HTML is never sent |
-| `attachments` | array | Stored attachment parts in MIME order, in the shape of flow_manager `model.File`: `id` (storage file id), `name`, `size`, `mime`, `view_name` (`null`), `channel` (`mail`). Inline parts are not listed |
+| `attachments` | array | Stored attachment parts in MIME order: `id` (storage file id), `name`, `size`, `mime`; `view_name` (always `null`) and `channel` (always `mail`) stay for schema 1 compatibility. Inline parts are not listed |
 | `body_text_truncated` | bool | `body_text` was cut |
 | `from_truncated`, `sender_truncated`, `reply_to_truncated`, `to_truncated`, `cc_truncated` | bool | The list or one of its addresses or names was cut |
 | `attachments_truncated` | bool | The list or one of its file names or MIME types was cut |
