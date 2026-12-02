@@ -5,13 +5,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log/slog"
 
 	amqp "github.com/rabbitmq/amqp091-go"
 	"go.uber.org/fx"
 
 	"github.com/webitel/webitel-go-kit/infra/pubsub/rabbitmq"
-	rabbitslog "github.com/webitel/webitel-go-kit/infra/pubsub/rabbitmq/pkg/adapter/slog"
+	"github.com/webitel/webitel-go-kit/pkg/logging"
 
 	"github.com/webitel/webitel-emails/config"
 	"github.com/webitel/webitel-emails/internal/event"
@@ -35,8 +34,12 @@ type Broker struct {
 
 // New connects lazily: an unavailable RabbitMQ neither fails startup nor blocks
 // the inbound pipeline, whose events wait in the Outbox.
-func New(cfg *config.Config, log *slog.Logger, lifecycle fx.Lifecycle) (*Broker, error) {
-	logger := rabbitslog.NewSlogLogger(log.With("component", "rabbitmq"))
+func New(cfg *config.Config, lifecycle fx.Lifecycle) (*Broker, error) {
+	// go-kit logs only through OpenTelemetry, which is configured with it.
+	logger := logging.Bootstrap()
+	if cfg.Log.Otel {
+		logger = logging.New()
+	}
 
 	connectionConfig, err := rabbitmq.NewConfig(
 		cfg.Pubsub.URL,
