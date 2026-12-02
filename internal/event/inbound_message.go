@@ -153,7 +153,8 @@ type Address struct {
 	Name    string `json:"name"`
 }
 
-// Attachment has the JSON shape of model.File in flow_manager; ID is the storage file id.
+// Attachment is a stored attachment part; ID is the storage file id. ViewName and
+// Channel stay for schema 1 compatibility.
 type Attachment struct {
 	ID       int64   `json:"id"`
 	Name     string  `json:"name"`
