@@ -3,7 +3,7 @@ package grpc
 import (
 	"go.uber.org/fx"
 
-	emailpb "github.com/webitel/webitel-emails/api/email"
+	emailpb "github.com/webitel/webitel-emails/api/email/v1"
 	grpcserver "github.com/webitel/webitel-emails/infra/server/grpc"
 )
 
@@ -11,21 +11,21 @@ import (
 var Module = fx.Module(
 	"grpc_handler",
 	fx.Provide(
-		NewEmailProfilesServer,
-		NewEmailThreadsServer,
+		NewEmailProfileServer,
+		NewEmailThreadServer,
 	),
 	fx.Invoke(
-		RegisterEmailProfilesServer,
-		RegisterEmailThreadsServer,
+		RegisterEmailProfileServer,
+		RegisterEmailThreadServer,
 	),
 )
 
-// RegisterEmailProfilesServer registers the Email Profile API before the gRPC server starts.
-func RegisterEmailProfilesServer(server *grpcserver.Server, service *EmailProfilesServer) {
-	emailpb.RegisterEmailProfilesServer(server.Server, service)
+// RegisterEmailProfileServer registers the Email Profile API before the gRPC server starts.
+func RegisterEmailProfileServer(server *grpcserver.Server, service *EmailProfileServer) {
+	emailpb.RegisterEmailProfileServiceServer(server.Server, service)
 }
 
-// RegisterEmailThreadsServer registers the Email Thread API before the gRPC server starts.
-func RegisterEmailThreadsServer(server *grpcserver.Server, service *EmailThreadsServer) {
-	emailpb.RegisterEmailThreadsServer(server.Server, service)
+// RegisterEmailThreadServer registers the Email Thread API before the gRPC server starts.
+func RegisterEmailThreadServer(server *grpcserver.Server, service *EmailThreadServer) {
+	emailpb.RegisterEmailThreadServiceServer(server.Server, service)
 }

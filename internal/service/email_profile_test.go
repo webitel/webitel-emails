@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -47,7 +48,7 @@ func startThenWait(started chan<- struct{}, other <-chan struct{}, err error) fu
 func TestTestConnectionsRunsIMAPAndSMTPConcurrently(t *testing.T) {
 	imapStarted, smtpStarted := make(chan struct{}), make(chan struct{})
 	s := &EmailProfileService{
-		imap: fakeIMAPTester{test: startThenWait(imapStarted, smtpStarted, errors.New("imap: login failed"))},
+		imap: fakeIMAPTester{test: startThenWait(imapStarted, smtpStarted, fmt.Errorf("imap: %w", mailinfra.ErrAuthFailed))},
 		smtp: fakeSMTPTester{test: startThenWait(smtpStarted, imapStarted, errors.New("smtp: connect failed"))},
 	}
 
@@ -56,10 +57,10 @@ func TestTestConnectionsRunsIMAPAndSMTPConcurrently(t *testing.T) {
 
 	imapResult, smtpResult := s.testConnections(ctx, mailinfra.IMAPConnection{}, mailinfra.SMTPConnection{})
 
-	if imapResult.Success || imapResult.Error != "imap: login failed" {
+	if imapResult.Success || imapResult.ErrorID != model.EmailConnectionErrorAuthFailed {
 		t.Fatalf("IMAP result = %+v, want its own error", imapResult)
 	}
-	if smtpResult.Success || smtpResult.Error != "smtp: connect failed" {
+	if smtpResult.Success || smtpResult.ErrorID != model.EmailConnectionErrorConnectionFailed {
 		t.Fatalf("SMTP result = %+v, want its own error", smtpResult)
 	}
 }
