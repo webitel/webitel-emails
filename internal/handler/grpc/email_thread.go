@@ -7,6 +7,7 @@ import (
 
 	emailpb "github.com/webitel/webitel-emails/api/email/v1"
 	"github.com/webitel/webitel-emails/internal/auth"
+	"github.com/webitel/webitel-emails/internal/model"
 	"github.com/webitel/webitel-emails/internal/service"
 )
 
@@ -15,10 +16,11 @@ import (
 type EmailThreadServer struct {
 	emailpb.UnimplementedEmailThreadServiceServer
 
-	service *service.EmailThreadService
-	reads   *service.EmailThreadReadService
-	uploads *service.EmailAttachmentUploadService
-	sends   *service.EmailSendService
+	service    *service.EmailThreadService
+	reads      *service.EmailThreadReadService
+	uploads    *service.EmailAttachmentUploadService
+	sends      *service.EmailSendService
+	deliveries *service.EmailDeliveryService
 }
 
 var _ emailpb.EmailThreadServiceServer = (*EmailThreadServer)(nil)
@@ -29,8 +31,58 @@ func NewEmailThreadServer(
 	readService *service.EmailThreadReadService,
 	uploadService *service.EmailAttachmentUploadService,
 	sendService *service.EmailSendService,
+	deliveryService *service.EmailDeliveryService,
 ) *EmailThreadServer {
-	return &EmailThreadServer{service: threadService, reads: readService, uploads: uploadService, sends: sendService}
+	return &EmailThreadServer{
+		service: threadService, reads: readService, uploads: uploadService, sends: sendService,
+		deliveries: deliveryService,
+	}
+}
+
+// RetryEmailDelivery queues a failed outbound email of the caller again.
+func (s *EmailThreadServer) RetryEmailDelivery(
+	ctx context.Context,
+	req *emailpb.RetryEmailDeliveryRequest,
+) (*emailpb.RetryEmailDeliveryResponse, error) {
+	session, err := emailThreadSession(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	receipt, err := s.deliveries.Retry(ctx, session, service.DeliveryCommandInput{
+		ThreadID: req.GetThreadId(), MessageID: req.GetMessageId(), ExpectedDeliveryVersion: req.ExpectedDeliveryVersion,
+		AttemptID: req.GetAttemptId(), ExpectedAttemptVersion: req.GetExpectedAttemptVersion(),
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &emailpb.RetryEmailDeliveryResponse{
+		MessageId: receipt.MessageID, DeliveryStatus: deliveryStatusToProto[receipt.Status], DeliveryVersion: receipt.Version,
+	}, nil
+}
+
+// CancelEmailDelivery stops an outbound email of the caller before the server may
+// have it.
+func (s *EmailThreadServer) CancelEmailDelivery(
+	ctx context.Context,
+	req *emailpb.CancelEmailDeliveryRequest,
+) (*emailpb.CancelEmailDeliveryResponse, error) {
+	session, err := emailThreadSession(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	receipt, err := s.deliveries.Cancel(ctx, session, service.DeliveryCommandInput{
+		ThreadID: req.GetThreadId(), MessageID: req.GetMessageId(), ExpectedDeliveryVersion: req.ExpectedDeliveryVersion,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &emailpb.CancelEmailDeliveryResponse{
+		MessageId: receipt.MessageID, DeliveryStatus: deliveryStatusToProto[receipt.Status], DeliveryVersion: receipt.Version,
+	}, nil
 }
 
 // CreateEmailThread starts a Thread with an outbound email of the caller.
@@ -211,6 +263,7 @@ func (s *EmailThreadServer) ListEmailThreadMessages(
 		return nil, err
 	}
 
+	s.markManualRetry(session, messages...)
 	items := make([]*emailpb.EmailMessage, 0, len(messages))
 	for _, message := range messages {
 		items = append(items, emailMessageToProto(message))
@@ -282,8 +335,16 @@ func (s *EmailThreadServer) GetEmailThreadMessage(
 	if err != nil {
 		return nil, err
 	}
+	s.markManualRetry(session, message)
 
 	return &emailpb.GetEmailThreadMessageResponse{EmailMessage: emailMessageToProto(message)}, nil
+}
+
+// markManualRetry fills manual_retry_available of emails the caller reads.
+func (s *EmailThreadServer) markManualRetry(session *auth.Session, messages ...*model.EmailMessageView) {
+	if s.deliveries != nil {
+		s.deliveries.MarkManualRetry(session, messages...)
+	}
 }
 
 // BindEmailThreadContact links a Thread to an existing Contact of the caller's domain.
