@@ -191,15 +191,18 @@ ON CONFLICT (domain_id, thread_id, projection_version) DO NOTHING`
 
 // DeleteActionsBefore removes up to limit actions older than before, oldest first.
 func (s *emailThreadProjectionStore) DeleteActionsBefore(ctx context.Context, before time.Time, limit int) (int64, error) {
+	// The CTE runs once; an IN subquery may be rescanned and pass the limit.
 	tag, err := s.db.Exec(ctx, `
-DELETE FROM email.thread_action
-WHERE (domain_id, thread_id, projection_version) IN (
+WITH batch AS (
     SELECT domain_id, thread_id, projection_version
     FROM email.thread_action
     WHERE occurred_at < $1
     ORDER BY occurred_at
     LIMIT $2
-    FOR UPDATE SKIP LOCKED)`, before, limit)
+    FOR UPDATE SKIP LOCKED)
+DELETE FROM email.thread_action
+WHERE (domain_id, thread_id, projection_version) IN (
+    SELECT domain_id, thread_id, projection_version FROM batch)`, before, limit)
 	if err != nil {
 		return 0, fmt.Errorf("store: delete thread actions: %w", err)
 	}
