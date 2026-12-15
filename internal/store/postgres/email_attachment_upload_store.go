@@ -34,15 +34,17 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
 }
 
 func (s *emailAttachmentUploadStore) DeleteExpiredUnused(ctx context.Context, before time.Time, limit int) (int64, error) {
+	// The CTE runs once; an IN subquery may be rescanned and pass the limit.
 	tag, err := s.db.Exec(ctx, `
-DELETE FROM email.attachment_upload
-WHERE (domain_id, reference) IN (
+WITH batch AS (
     SELECT domain_id, reference
     FROM email.attachment_upload
     WHERE used_by_message_id IS NULL AND expires_at < $1
     ORDER BY expires_at
     LIMIT $2
     FOR UPDATE SKIP LOCKED)
+DELETE FROM email.attachment_upload
+WHERE (domain_id, reference) IN (SELECT domain_id, reference FROM batch)
     AND used_by_message_id IS NULL`, before, limit)
 	if err != nil {
 		return 0, fmt.Errorf("store: delete expired attachment uploads: %w", err)
