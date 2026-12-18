@@ -16,6 +16,7 @@ import (
 	"google.golang.org/grpc/codes"
 
 	"github.com/webitel/webitel-emails/config"
+	"github.com/webitel/webitel-emails/infra/logging"
 	mailinfra "github.com/webitel/webitel-emails/infra/mail"
 	"github.com/webitel/webitel-emails/internal/model"
 	"github.com/webitel/webitel-emails/internal/outbound"
@@ -78,6 +79,8 @@ type Worker struct {
 	cancelAll context.CancelFunc
 	stopLoop  context.CancelFunc
 	loopDone  chan struct{}
+	// claimFailures limits repeated Claim failures of the loop.
+	claimFailures logging.Repeated
 }
 
 // New creates the worker and, with a lifecycle, starts and stops it with the app.
@@ -162,10 +165,15 @@ func (w *Worker) dispatch(ctx context.Context) {
 		}
 
 		d, err := w.deliveries.Claim(ctx, w.cfg.DeliveryLease, w.fullProfiles())
+		if err == nil && w.claimFailures.Recovered() {
+			w.log.Info("claim outbound email recovered")
+		}
 		if err != nil || d == nil {
 			<-w.slots
 			if err != nil && ctx.Err() == nil {
-				w.log.Error("claim outbound email", "err", err)
+				if ok, suppressed := w.claimFailures.Failed(time.Now()); ok {
+					w.log.Error("claim outbound email", "err", err, "suppressed", suppressed)
+				}
 			}
 			return
 		}
