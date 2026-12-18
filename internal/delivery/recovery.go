@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/webitel/webitel-emails/config"
+	"github.com/webitel/webitel-emails/infra/logging"
 	"github.com/webitel/webitel-emails/internal/store"
 )
 
@@ -16,6 +17,8 @@ type Recovery struct {
 	interval   time.Duration
 	deliveries store.EmailDeliveryStore
 	log        *slog.Logger
+	// failures limits repeated failures of the loop.
+	failures logging.Repeated
 }
 
 // NewRecovery creates the recovery task.
@@ -52,9 +55,14 @@ func (r *Recovery) Recover(ctx context.Context) {
 		recovered, err := r.deliveries.RecoverExpired(ctx, recoveryBatch)
 		if err != nil {
 			if ctx.Err() == nil {
-				r.log.Error("recover outbound emails", "err", err)
+				if ok, suppressed := r.failures.Failed(time.Now()); ok {
+					r.log.Error("recover outbound emails", "err", err, "suppressed", suppressed)
+				}
 			}
 			break
+		}
+		if r.failures.Recovered() {
+			r.log.Info("recover outbound emails works again")
 		}
 		total += recovered
 		if recovered < recoveryBatch {
