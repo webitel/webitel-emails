@@ -9,6 +9,7 @@ import (
 	kitdiscovery "github.com/webitel/webitel-go-kit/infra/discovery"
 
 	"github.com/webitel/webitel-emails/config"
+	"github.com/webitel/webitel-emails/infra/logging"
 	"github.com/webitel/webitel-emails/internal/model"
 	"github.com/webitel/webitel-emails/internal/store"
 )
@@ -19,6 +20,10 @@ type Distributor struct {
 	discovery kitdiscovery.Discovery
 	interval  time.Duration
 	log       *slog.Logger
+
+	// Repeated failures of the loop are logged once a minute.
+	discoveryFailures logging.Repeated
+	ownershipFailures logging.Repeated
 }
 
 // New creates the profile distributor.
@@ -93,9 +98,14 @@ func (d *Distributor) watchInstances(ctx context.Context) <-chan struct{} {
 func (d *Distributor) reconcile(ctx context.Context) {
 	services, err := d.discovery.GetService(ctx, model.ServiceName)
 	if err != nil {
-		d.log.Warn("list healthy email-service instances", "err", err)
+		if ok, suppressed := d.discoveryFailures.Failed(time.Now()); ok {
+			d.log.Warn("list healthy email-service instances", "err", err, "suppressed", suppressed)
+		}
 
 		return
+	}
+	if d.discoveryFailures.Recovered() {
+		d.log.Info("list healthy email-service instances recovered")
 	}
 
 	instances := make([]string, 0, len(services))
@@ -112,9 +122,14 @@ func (d *Distributor) reconcile(ctx context.Context) {
 
 	profiles, err := d.store.ListOwnership(ctx)
 	if err != nil {
-		d.log.Error("list email profile ownership", "err", err)
+		if ok, suppressed := d.ownershipFailures.Failed(time.Now()); ok {
+			d.log.Error("list email profile ownership", "err", err, "suppressed", suppressed)
+		}
 
 		return
+	}
+	if d.ownershipFailures.Recovered() {
+		d.log.Info("list email profile ownership recovered")
 	}
 
 	changes := planDistribution(instances, profiles)
