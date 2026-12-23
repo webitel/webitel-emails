@@ -194,3 +194,32 @@ VALUES (7, 1, 'Inbound'), (8, 2, 'Foreign') ON CONFLICT (id) DO NOTHING`); err !
 		}
 	})
 }
+
+func TestEmailProfileAllowSend(t *testing.T) {
+	db := testhelpers.Database(t)
+	testhelpers.Reset(t, db)
+	ctx := context.Background()
+	profiles := storepostgres.NewEmailProfileStore(db)
+
+	profile := &model.EmailProfile{
+		Name: "outbound", EmailAddress: "box@example.org", Username: "box",
+		IMAPHost: "imap.example.org", IMAPPort: 993, IMAPSecurity: model.EmailConnectionSecurityTLS,
+		SMTPHost: "smtp.example.org", SMTPPort: 465, SMTPSecurity: model.EmailConnectionSecurityTLS,
+		AuthType: model.EmailAuthTypeBasic, AllowSend: true,
+	}
+	profile.ApplyDefaults()
+	created, err := profiles.Create(ctx, store.CreateEmailProfileParams{DomainID: 1, Profile: profile, Password: []byte("sealed")})
+	if err != nil || !created.AllowSend {
+		t.Fatalf("create with allow_send = %+v, %v", created, err)
+	}
+
+	// update_mask decides whether allow_send changes; the store writes the merged value.
+	changed := *profile
+	changed.AllowSend = false
+	updated, err := profiles.Update(ctx, store.UpdateEmailProfileParams{
+		DomainID: 1, ID: created.ID, Version: created.UpdatedAt, Profile: &changed,
+	})
+	if err != nil || updated.AllowSend {
+		t.Fatalf("update with allow_send off = %+v, %v", updated, err)
+	}
+}

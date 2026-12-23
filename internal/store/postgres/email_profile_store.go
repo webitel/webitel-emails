@@ -31,6 +31,7 @@ var emailProfileFields = []struct {
 	{"sender_name", []string{"p.sender_name"}},
 	{"reply_to", []string{"p.reply_to"}},
 	{"signature", []string{"p.signature"}},
+	{"allow_send", []string{"p.allow_send"}},
 	{"schema", []string{"p.flow_id", "flow_schema.name AS flow_name"}},
 	{"created_at", []string{"p.created_at"}},
 	{"created_by", []string{"p.created_by", "COALESCE(created_by.name, created_by.username) AS created_by_name"}},
@@ -127,6 +128,7 @@ type emailProfileRecord struct {
 	SenderName   string `db:"sender_name"`
 	ReplyTo      string `db:"reply_to"`
 	Signature    string `db:"signature"`
+	AllowSend    bool   `db:"allow_send"`
 
 	IMAPHost             string `db:"imap_host"`
 	IMAPPort             int32  `db:"imap_port"`
@@ -229,6 +231,7 @@ INSERT INTO email.profile (
     sender_name,
     reply_to,
     signature,
+    allow_send,
     imap_host,
     imap_port,
     imap_security,
@@ -255,6 +258,7 @@ INSERT INTO email.profile (
     @sender_name,
     @reply_to,
     @signature,
+    @allow_send,
     @imap_host,
     @imap_port,
     @imap_security,
@@ -295,6 +299,7 @@ UPDATE email.profile SET
     sender_name = @sender_name,
     reply_to = @reply_to,
     signature = @signature,
+    allow_send = @allow_send,
     imap_host = @imap_host,
     imap_port = @imap_port,
     imap_security = @imap_security,
@@ -349,6 +354,7 @@ func emailProfileWriteArgs(profile *model.EmailProfile) pgx.NamedArgs {
 		"sender_name":            profile.SenderName,
 		"reply_to":               profile.ReplyTo,
 		"signature":              profile.Signature,
+		"allow_send":             profile.AllowSend,
 		"imap_host":              profile.IMAPHost,
 		"imap_port":              profile.IMAPPort,
 		"imap_security":          profile.IMAPSecurity,
@@ -646,6 +652,7 @@ func mapEmailProfile(record *emailProfileRecord) *model.EmailProfile {
 		SenderName:                 record.SenderName,
 		ReplyTo:                    record.ReplyTo,
 		Signature:                  record.Signature,
+		AllowSend:                  record.AllowSend,
 		IMAPHost:                   record.IMAPHost,
 		IMAPPort:                   record.IMAPPort,
 		IMAPSecurity:               model.EmailConnectionSecurity(record.IMAPSecurity),
