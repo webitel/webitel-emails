@@ -111,7 +111,8 @@ start the Flow of `flow_id`; an event without `flow_id` is accepted with no Flow
 
 Publishing is mandatory, so events wait in the Outbox until their queue exists:
 
-1. apply the `call_center` migration `26.dev/email_service_inbox.sql`;
+1. apply the `call_center` migrations `26.dev/email_service_inbox.sql` and
+   `26.dev/email_service_inbox_accepted_by.sql`;
 2. start `flow_manager` with `EMAIL_EVENTS=true`;
 3. check that the exchanges, both queues, their bindings and a consumer of
    `flow.email.inbound` exist;
