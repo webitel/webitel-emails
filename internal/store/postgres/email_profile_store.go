@@ -16,8 +16,8 @@ import (
 	"github.com/webitel/webitel-emails/internal/store"
 )
 
-// emailProfileFields maps each API field to its read columns in projection order.
-// Credentials are never listed; only the presence of a refresh token is exposed.
+// emailProfileFields maps each top-level API field to its read columns in projection order.
+// Credentials are never listed; only their presence is exposed.
 var emailProfileFields = []struct {
 	name    string
 	columns []string
@@ -31,27 +31,20 @@ var emailProfileFields = []struct {
 	{"sender_name", []string{"p.sender_name"}},
 	{"reply_to", []string{"p.reply_to"}},
 	{"signature", []string{"p.signature"}},
-	{"imap_host", []string{"p.imap_host"}},
-	{"imap_port", []string{"p.imap_port"}},
-	{"imap_security", []string{"p.imap_security"}},
-	{"smtp_host", []string{"p.smtp_host"}},
-	{"smtp_port", []string{"p.smtp_port"}},
-	{"smtp_security", []string{"p.smtp_security"}},
-	{"username", []string{"p.username"}},
-	{"mailbox", []string{"p.mailbox"}},
-	{"fetch_interval_seconds", []string{"p.fetch_interval_seconds"}},
-	{"flow_id", []string{"p.flow_id"}},
-	{"auth_type", []string{"p.auth_type"}},
-	{"oauth_provider", []string{"p.oauth_provider"}},
-	{"oauth_client_id", []string{"p.oauth_client_id"}},
-	{"oauth_connected", []string{"p.oauth_refresh_token IS NOT NULL AS oauth_connected"}},
-	{"connection_state", []string{"p.connection_state"}},
-	{"last_successful_connection_at", []string{"p.last_successful_connection_at"}},
-	{"connection_error", []string{"p.connection_error"}},
+	{"schema", []string{"p.flow_id", "flow_schema.name AS flow_name"}},
 	{"created_at", []string{"p.created_at"}},
 	{"created_by", []string{"p.created_by", "COALESCE(created_by.name, created_by.username) AS created_by_name"}},
 	{"updated_at", []string{"p.updated_at"}},
 	{"updated_by", []string{"p.updated_by", "COALESCE(updated_by.name, updated_by.username) AS updated_by_name"}},
+	{"imap", []string{"p.imap_host", "p.imap_port", "p.imap_security", "p.mailbox", "p.fetch_interval_seconds"}},
+	{"smtp", []string{"p.smtp_host", "p.smtp_port", "p.smtp_security"}},
+	{"auth", []string{
+		"p.username", "p.auth_type", "p.oauth_provider", "p.oauth_client_id",
+		"p.oauth_refresh_token IS NOT NULL AS oauth_connected",
+		"p.password IS NOT NULL AS password_set",
+		"p.oauth_client_secret IS NOT NULL AS oauth_client_secret_set",
+	}},
+	{"connection", []string{"p.connection_state", "p.last_successful_connection_at", "p.connection_error"}},
 }
 
 // emailProfileColumns is the full read projection used by single-profile reads.
@@ -59,7 +52,8 @@ var emailProfileColumns = emailProfileProjection(nil)
 
 const emailProfileJoins = `
 LEFT JOIN directory.wbt_user created_by ON created_by.id = p.created_by
-LEFT JOIN directory.wbt_user updated_by ON updated_by.id = p.updated_by`
+LEFT JOIN directory.wbt_user updated_by ON updated_by.id = p.updated_by
+LEFT JOIN flow.acr_routing_scheme flow_schema ON flow_schema.id = p.flow_id AND flow_schema.domain_id = p.domain_id`
 
 // emailProfileProjection selects the requested known fields plus id; unknown and
 // repeated names are ignored, and no known field means the full projection.
@@ -103,7 +97,7 @@ var emailProfileSortFields = map[string]string{
 	"name":             "p.name",
 	"email_address":    "p.email_address",
 	"enabled":          "p.enabled",
-	"connection_state": "p.connection_state",
+	"connection.state": "p.connection_state",
 	"created_at":       "p.created_at",
 	"updated_at":       "p.updated_at",
 }
@@ -145,10 +139,13 @@ type emailProfileRecord struct {
 	FetchIntervalSeconds int32  `db:"fetch_interval_seconds"`
 
 	FlowID         sql.NullInt64  `db:"flow_id"`
+	FlowName       sql.NullString `db:"flow_name"`
 	AuthType       string         `db:"auth_type"`
 	OAuthProvider  sql.NullString `db:"oauth_provider"`
 	OAuthClientID  sql.NullString `db:"oauth_client_id"`
 	OAuthConnected bool           `db:"oauth_connected"`
+	PasswordSet    bool           `db:"password_set"`
+	SecretSet      bool           `db:"oauth_client_secret_set"`
 
 	ConnectionState            string         `db:"connection_state"`
 	LastSuccessfulConnectionAt sql.NullTime   `db:"last_successful_connection_at"`
@@ -167,9 +164,13 @@ type rowScanner interface {
 }
 
 func (s *emailProfileStore) Locate(ctx context.Context, domainID, id int64) (*model.EmailProfile, error) {
+	return s.LocateFields(ctx, domainID, id, nil)
+}
+
+func (s *emailProfileStore) LocateFields(ctx context.Context, domainID, id int64, fields []string) (*model.EmailProfile, error) {
 	return collectEmailProfile(s.db.Query(
 		ctx,
-		emailProfileSelect(emailProfileColumns)+" WHERE p.domain_id = $1 AND p.id = $2",
+		emailProfileSelect(emailProfileProjection(fields))+" WHERE p.domain_id = $1 AND p.id = $2",
 		domainID,
 		id,
 	))
@@ -324,12 +325,13 @@ UPDATE email.profile SET
     END,
     updated_at = now(),
     updated_by = @user_id
-WHERE domain_id = @domain_id AND id = @id
+WHERE domain_id = @domain_id AND id = @id AND updated_at = @version
 RETURNING *`
 
 	args := emailProfileWriteArgs(params.Profile)
 	args["domain_id"] = params.DomainID
 	args["id"] = params.ID
+	args["version"] = params.Version
 	args["password"] = params.Password
 	args["oauth_client_secret"] = params.OAuthClientSecret
 	args["user_id"] = nullIfZero(params.UserID)
@@ -657,6 +659,9 @@ func mapEmailProfile(record *emailProfileRecord) *model.EmailProfile {
 		OAuthProvider:              model.EmailOAuthProvider(record.OAuthProvider.String),
 		OAuthClientID:              record.OAuthClientID.String,
 		OAuthConnected:             record.OAuthConnected,
+		PasswordSet:                record.PasswordSet,
+		OAuthClientSecretSet:       record.SecretSet,
+		FlowName:                   record.FlowName.String,
 		ConnectionState:            model.EmailConnectionState(record.ConnectionState),
 		LastSuccessfulConnectionAt: nullTimeValue(record.LastSuccessfulConnectionAt),
 		ConnectionError:            record.ConnectionError.String,

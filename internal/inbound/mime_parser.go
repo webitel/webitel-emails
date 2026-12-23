@@ -554,6 +554,8 @@ func limitBody(body []byte, limit int64) string {
 	}
 
 	value := strings.ToValidUTF8(string(body), "\uFFFD")
+	// PostgreSQL text cannot hold a NUL.
+	value = strings.ReplaceAll(value, "\x00", "")
 	if int64(len(value)) <= limit {
 		return value
 	}

@@ -267,18 +267,17 @@ func (s *Scheduler) handleStoreError(ctx context.Context, assignment model.Email
 }
 
 // failedPoll maps a connection error to the profile state, keeping the progress already confirmed.
+// The profile gets a safe description; the raw error stays in the poll result for logs.
 func failedPoll(err error, cursor *model.ProviderCursor) model.EmailProfilePollResult {
 	state := model.EmailConnectionStateError
 	if service.RequiresReauthorization(err) {
 		state = model.EmailConnectionStateReauthorizationRequired
 	}
 
-	message := "IMAP: " + err.Error()
-
 	return model.EmailProfilePollResult{
 		ProviderCursor:  cursor,
-		Error:           message,
+		Error:           "IMAP: " + err.Error(),
 		ConnectionState: state,
-		ConnectionError: message,
+		ConnectionError: "IMAP: " + model.EmailConnectionErrorDescription(service.ConnectionErrorID(err)),
 	}
 }
