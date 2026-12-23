@@ -26,6 +26,10 @@ var ErrFileRejected = kiterrors.New(
 	kiterrors.WithCode(codes.FailedPrecondition),
 )
 
+// ErrTimeout comes with ErrUnavailable when an upload ran out of time, which the
+// file itself may cause.
+var ErrTimeout = stderrors.New("storage request timed out")
+
 // classifyError sorts an upload failure into a refusal of this file, a temporary
 // unavailability of storage, or an error left as it is and retried by the caller.
 // Cancellation of the caller's own context is never reclassified.
@@ -48,8 +52,10 @@ func classifyError(callerErr error, err error) error {
 	// attempts run out.
 	case codes.FailedPrecondition, codes.PermissionDenied:
 		return fmt.Errorf("%w: %w", ErrFileRejected, err)
-	case codes.Unavailable, codes.DeadlineExceeded:
+	case codes.Unavailable:
 		return fmt.Errorf("%w: %w", ErrUnavailable, err)
+	case codes.DeadlineExceeded:
+		return fmt.Errorf("%w: %w: %w", ErrUnavailable, ErrTimeout, err)
 	default:
 		return err
 	}

@@ -232,8 +232,8 @@ func (u *MessageCompleter) markReady(
 }
 
 // uploadFailed decides what one failed upload means: a refused file ends the
-// Message at once, a canceled context costs nothing, and anything else spends
-// one attempt of the whole Message.
+// Message at once, a canceled context or an unavailable storage costs nothing,
+// and anything else spends one attempt of the whole Message.
 func (u *MessageCompleter) uploadFailed(
 	ctx context.Context,
 	parsed *model.ParsedEmail,
@@ -245,6 +245,14 @@ func (u *MessageCompleter) uploadFailed(
 	// Draining or shutdown is not a failure of this email, so it spends nothing.
 	if ctx.Err() != nil {
 		log.Debug("attachment upload interrupted", "position", attachment.Position, "err", uploadErr)
+
+		return uploadErr
+	}
+
+	// Storage is down: the email waits for it, however long that takes. A timeout
+	// is counted, or one slow file would block the mailbox forever.
+	if stderrors.Is(uploadErr, storageinfra.ErrUnavailable) && !stderrors.Is(uploadErr, storageinfra.ErrTimeout) {
+		log.Debug("storage is unavailable, the email waits", "position", attachment.Position, "err", uploadErr)
 
 		return uploadErr
 	}
