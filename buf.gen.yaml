@@ -23,5 +23,5 @@ plugins:
 
 inputs:
   - git_repo: "https://github.com/webitel/protos"
-    branch: "feature/EM-28-email-outbound"
+    branch: "feature/EM-29-email-delivery-retry"
     subdir: email
