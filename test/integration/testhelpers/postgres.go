@@ -141,6 +141,8 @@ CREATE TABLE IF NOT EXISTS directory.wbt_user (
     name     text NOT NULL DEFAULT '',
     username text NOT NULL DEFAULT ''
 );
+-- The read API joins users within the domain of a Thread.
+ALTER TABLE directory.wbt_user ADD COLUMN IF NOT EXISTS dc bigint NOT NULL DEFAULT 0;
 CREATE SCHEMA IF NOT EXISTS flow;
 CREATE TABLE IF NOT EXISTS flow.acr_routing_scheme (
     id        bigint PRIMARY KEY,

@@ -23,5 +23,5 @@ plugins:
 
 inputs:
   - git_repo: "https://github.com/webitel/protos"
-    branch: "feature/email-base-api-contracts"
+    branch: "feature/EM-26-email-read-api"
     subdir: email
