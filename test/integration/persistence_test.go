@@ -4,8 +4,11 @@ package integration_test
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
+	"errors"
 	"io"
 	"log/slog"
 	"sync"
@@ -186,6 +189,31 @@ func TestPersistenceRollsBackTheAggregateOnRecipientError(t *testing.T) {
 		count(t, db, `SELECT count(*) FROM email.recipient`); threads != 0 || messages != 0 || recipients != 0 {
 		t.Fatalf("partial aggregate survived rollback: threads=%d messages=%d recipients=%d",
 			threads, messages, recipients)
+	}
+}
+
+// A value PostgreSQL refuses must quarantine the email, not block the mailbox.
+func TestRefusedValueIsPermanent(t *testing.T) {
+	db := testhelpers.Database(t)
+	testhelpers.Reset(t, db)
+	profileID := testhelpers.SeedProfile(t, db, 1, "owner")
+
+	nul := newEmail(profileID, "<nul@x>", 6)
+	nul.TextBody = "a\x00b"
+	long := newEmail(profileID, "<long@x>", 7)
+	address := make([]byte, 9000)
+	_, _ = rand.Read(address)
+	long.From[0].NormalizedAddress = hex.EncodeToString(address) + "@x.com"
+
+	for _, email := range []*model.ParsedEmail{nul, long} {
+		err := newHandler(db).Handle(context.Background(), email)
+		var permanent *inbound.PermanentError
+		if !errors.As(err, &permanent) {
+			t.Fatalf("%s: err = %v, want a permanent error", email.MessageID, err)
+		}
+	}
+	if threads := count(t, db, `SELECT count(*) FROM email.thread`); threads != 0 {
+		t.Fatalf("threads = %d, want 0", threads)
 	}
 }
 

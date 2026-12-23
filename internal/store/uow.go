@@ -2,9 +2,13 @@ package store
 
 import (
 	"context"
+	"errors"
 
 	"github.com/webitel/webitel-emails/internal/model"
 )
+
+// ErrValueRejected means PostgreSQL cannot store a value, so a retry fails the same way.
+var ErrValueRejected = errors.New("value cannot be stored")
 
 // UnitOfWork runs storage work, optionally grouping it into one transaction.
 // Store accessors are added here as the stores appear.
