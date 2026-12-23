@@ -180,6 +180,19 @@ func TestMIMEParserBodyLimitPreservesUTF8(t *testing.T) {
 	}
 }
 
+func TestMIMEParserDropsNUL(t *testing.T) {
+	raw := "From: sender@example.org\r\nContent-Type: text/plain; charset=UTF-8\r\n" +
+		"Content-Transfer-Encoding: quoted-printable\r\n\r\na=00b"
+
+	parsed, err := newTestMIMEParser().Parse(context.Background(), &Message{Raw: []byte(raw)})
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	if parsed.TextBody != "ab" {
+		t.Fatalf("TextBody = %q, want %q", parsed.TextBody, "ab")
+	}
+}
+
 func TestMIMEParserRejectsMalformedMultipart(t *testing.T) {
 	_, err := newTestMIMEParser().Parse(context.Background(), &Message{Raw: readFixture(t, "malformed.eml")})
 	if err == nil {
