@@ -133,6 +133,23 @@ func TestFetchRawAdaptiveBatch(t *testing.T) {
 	})
 }
 
+func TestFetchRawOutlivesCommandTimeout(t *testing.T) {
+	session, server := newSelectedTestIMAPSession(t)
+	const timeout = 50 * time.Millisecond
+	session.client.Timeout = timeout
+	_ = server.conn.SetDeadline(time.Now().Add(5 * time.Second))
+	result := startFetchRaw(session, []uint32{2})
+
+	tag, _ := server.readCommand(t)
+	time.Sleep(2 * timeout)
+	server.write(t, "* 1 FETCH (UID 2 RFC822.SIZE 3 BODY[]<0> {3}\r\ntwo)\r\n"+tag+" OK UID FETCH completed\r\n")
+
+	assertFetchResult(t, <-result, []uint32{2})
+	if session.client.Timeout != timeout {
+		t.Fatalf("command timeout = %s after the fetch", session.client.Timeout)
+	}
+}
+
 type testFetchMessage struct {
 	uid uint32
 	raw string

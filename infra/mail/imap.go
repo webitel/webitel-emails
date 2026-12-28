@@ -19,7 +19,11 @@ import (
 	"github.com/webitel/webitel-emails/internal/model"
 )
 
-const defaultIMAPTimeout = 20 * time.Second
+const (
+	defaultIMAPTimeout = 20 * time.Second
+	// A fetch also waits for its emails to be stored, so it gets more time.
+	imapFetchTimeout = 5 * time.Minute
+)
 
 // ErrStartTLSNotSupported reports an IMAP server that does not advertise
 // STARTTLS when the profile requires it.
@@ -275,6 +279,9 @@ func (s *imapSession) FetchRaw(uids []uint32, handle func(*IMAPMessage)) error {
 	if len(uids) == 0 {
 		return nil
 	}
+
+	defer func(timeout time.Duration) { s.client.Timeout = timeout }(s.client.Timeout)
+	s.client.Timeout = imapFetchTimeout
 
 	ordered := slices.Clone(uids)
 	slices.Sort(ordered)
