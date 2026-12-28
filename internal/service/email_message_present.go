@@ -72,7 +72,10 @@ func (s *EmailThreadReadService) presentPage(
 
 		document, err := emailhtml.Sanitize(raw)
 		if err != nil {
-			return err
+			// The email keeps its text body and must not hide the rest of the page.
+			s.log.Warn("email html cannot be shown", "message_id", message.ID, "err", err)
+
+			continue
 		}
 		message.RemoteContentBlocked = document.RemoteContentBlocked
 		removed += document.RemovedElements
