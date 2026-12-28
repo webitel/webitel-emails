@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -190,6 +191,59 @@ func TestMIMEParserDropsNUL(t *testing.T) {
 	}
 	if parsed.TextBody != "ab" {
 		t.Fatalf("TextBody = %q, want %q", parsed.TextBody, "ab")
+	}
+}
+
+func TestMIMEParserKeepsMalformedParts(t *testing.T) {
+	raw := "Content-Type: multipart/mixed; boundary=b\r\n\r\n" +
+		"--b\r\nContent-Type: text/plain\r\n\r\nbody\r\n" +
+		"--b\r\nContent-Type: application/pdf; name=my file.pdf\r\n\r\nPDF\r\n" +
+		"--b\r\nContent-Type: text/plain\r\nContent-Disposition: attachment; filename=my log.txt\r\n\r\nLOG\r\n" +
+		"--b\r\nContent-Type: text/calendar; name=invite.ics\r\n\r\nICS\r\n--b--\r\n"
+	parsed, err := newTestMIMEParser().Parse(context.Background(), &Message{Raw: []byte(raw)})
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+
+	names := make([]string, 0, len(parsed.Parts))
+	for _, part := range parsed.Parts {
+		names = append(names, part.Name)
+	}
+	if want := []string{"my file.pdf", "my log.txt", "invite.ics"}; !slices.Equal(names, want) {
+		t.Errorf("parts = %q, want %q", names, want)
+	}
+	if parsed.TextBody != "body" {
+		t.Errorf("TextBody = %q, want %q", parsed.TextBody, "body")
+	}
+}
+
+func TestMIMEParserJoinsTextAroundAttachment(t *testing.T) {
+	raw := "Content-Type: multipart/mixed; boundary=b\r\n\r\n" +
+		"--b\r\nContent-Type: text/plain\r\n\r\nbefore\r\n" +
+		"--b\r\nContent-Type: application/pdf; name=a.pdf\r\n\r\nPDF\r\n" +
+		"--b\r\nContent-Type: text/plain\r\n\r\nafter\r\n--b--\r\n"
+	parsed, err := newTestMIMEParser().Parse(context.Background(), &Message{Raw: []byte(raw)})
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	if parsed.TextBody != "before\nafter" || len(parsed.Parts) != 1 {
+		t.Errorf("TextBody = %q, parts = %d", parsed.TextBody, len(parsed.Parts))
+	}
+}
+
+func TestMIMEParserKeepsValidAddresses(t *testing.T) {
+	raw := "From: Shop, Inc. <shop@example.com>\r\n" +
+		"To: bad@, \"Last, First\" <first@example.com>, second@example.com\r\n\r\nbody"
+	parsed, err := newTestMIMEParser().Parse(context.Background(), &Message{Raw: []byte(raw)})
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	if len(parsed.From) != 1 || parsed.From[0].Name != "Shop, Inc." || parsed.From[0].Address != "shop@example.com" {
+		t.Errorf("From = %+v", parsed.From)
+	}
+	if len(parsed.To) != 2 || parsed.To[0].Name != "Last, First" ||
+		parsed.To[0].Address != "first@example.com" || parsed.To[1].Address != "second@example.com" {
+		t.Errorf("To = %+v", parsed.To)
 	}
 }
 
