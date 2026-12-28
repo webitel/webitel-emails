@@ -16,7 +16,10 @@ import (
 	"github.com/webitel/webitel-emails/internal/model"
 )
 
-const oauthStateTTL = 10 * time.Minute
+const (
+	oauthStateTTL       = 10 * time.Minute
+	oauthRefreshTimeout = 20 * time.Second
+)
 
 // emailProfileTokenKey identifies a profile's cached OAuth2 token.
 type emailProfileTokenKey struct {
@@ -165,7 +168,9 @@ func (s *EmailProfileService) accessToken(ctx context.Context, domainID, id int6
 		baseToken = entry.token
 	}
 
-	token, err := config.TokenSource(ctx, baseToken).Token()
+	refreshCtx, cancel := context.WithTimeout(ctx, oauthRefreshTimeout)
+	defer cancel()
+	token, err := config.TokenSource(refreshCtx, baseToken).Token()
 	if err != nil {
 		return "", oauthRefreshError(err)
 	}

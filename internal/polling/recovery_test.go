@@ -15,7 +15,7 @@ var recoveryRawMessage = []byte("From: sender@example.org\r\nTo: receiver@exampl
 // storedCursor is the state left by an earlier epoch of the mailbox.
 func storedCursor(lastUID uint32, confirmed time.Time) *model.ProviderCursor {
 	return &model.ProviderCursor{IMAP: &model.IMAPCursor{
-		Mailbox:          "INBOX",
+		Mailbox:          "user/INBOX",
 		UIDValidity:      10,
 		LastUID:          lastUID,
 		LastInternalDate: confirmed,
