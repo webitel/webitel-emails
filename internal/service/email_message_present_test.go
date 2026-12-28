@@ -135,3 +135,14 @@ func TestPresentWithoutHTML(t *testing.T) {
 		t.Fatalf("plain message %+v", message)
 	}
 }
+
+func TestPresentKeepsThePageWhenHTMLIsTooDeep(t *testing.T) {
+	deep := &model.EmailMessageView{ID: 1, BodyText: "text", RawHTML: strings.Repeat("<div>", 600)}
+	next := &model.EmailMessageView{ID: 2, RawHTML: "<p>next</p>"}
+	if err := presentWith(t, nil, deep, next); err != nil {
+		t.Fatal(err)
+	}
+	if deep.BodyText != "text" || deep.SanitizedHTML != "" || deep.RawHTML != "" || next.SanitizedHTML != "<p>next</p>" {
+		t.Fatalf("deep message %+v, next message %+v", deep, next)
+	}
+}
