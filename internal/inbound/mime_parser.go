@@ -31,6 +31,8 @@ const (
 	maxHeaderTextRunes = 255
 	maxMessageIDBytes  = 998
 	maxReferencesBytes = 32 << 10
+	// Every level reads the whole content again, so a deep email could hold the CPU for hours.
+	maxMIMEDepth = 100
 )
 
 // Fallbacks for headers that senders format against the RFC.
@@ -172,9 +174,12 @@ func (p *MIMEParser) parseMIMEParts(ctx context.Context, entity *gomessage.Entit
 	acceptedSize := int64(0)
 	var textBody, htmlBody strings.Builder
 
-	err := entity.Walk(func(_ []int, part *gomessage.Entity, err error) error {
+	err := entity.Walk(func(path []int, part *gomessage.Entity, err error) error {
 		if err := ctx.Err(); err != nil {
 			return err
+		}
+		if len(path) > maxMIMEDepth {
+			return fmt.Errorf("mime: more than %d nested levels", maxMIMEDepth)
 		}
 		if err != nil && !isRecoverableDecodeError(err) {
 			return fmt.Errorf("mime: read part: %w", err)
