@@ -254,6 +254,25 @@ func TestMIMEParserRejectsMalformedMultipart(t *testing.T) {
 	}
 }
 
+func TestMIMEParserLimitsNesting(t *testing.T) {
+	nested := func(levels int) []byte {
+		raw := "Content-Type: text/plain\r\n\r\nbody"
+		for i := range levels {
+			raw = fmt.Sprintf("Content-Type: multipart/mixed; boundary=b%d.\r\n\r\n--b%d.\r\n%s\r\n--b%d.--\r\n", i, i, raw, i)
+		}
+
+		return []byte(raw)
+	}
+	parser := newTestMIMEParser()
+	if _, err := parser.Parse(context.Background(), &Message{Raw: nested(maxMIMEDepth)}); err != nil {
+		t.Fatalf("allowed nesting: %v", err)
+	}
+	_, err := parser.Parse(context.Background(), &Message{Raw: nested(maxMIMEDepth + 1)})
+	if err == nil || !strings.Contains(err.Error(), "nested levels") {
+		t.Fatalf("error = %v, want the nesting limit", err)
+	}
+}
+
 func TestMIMEParserAttachments(t *testing.T) {
 	parsed, err := newTestMIMEParser().Parse(context.Background(), &Message{Raw: readFixture(t, "attachments.eml")})
 	if err != nil {
