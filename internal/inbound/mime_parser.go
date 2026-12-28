@@ -3,19 +3,22 @@ package inbound
 import (
 	"bufio"
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
 	"io"
+	"mime"
 	"net/textproto"
+	"regexp"
 	"strings"
 	"time"
 	"unicode"
 	"unicode/utf8"
 
 	gomessage "github.com/emersion/go-message"
-	_ "github.com/emersion/go-message/charset"
+	"github.com/emersion/go-message/charset"
 	"github.com/emersion/go-message/mail"
 	"github.com/k3a/html2text"
 
@@ -28,6 +31,12 @@ const (
 	maxHeaderTextRunes = 255
 	maxMessageIDBytes  = 998
 	maxReferencesBytes = 32 << 10
+)
+
+// Fallbacks for headers that senders format against the RFC.
+var (
+	rawFileName = regexp.MustCompile(`(?i);\s*(?:file)?name\s*=([^;]+)`)
+	rawAddress  = regexp.MustCompile(`(?:("[^"]*"|[^<>;@]*|[^<>,;]*)<\s*)?([^\s<>()",;:]+@[^\s<>()",;:]+)`)
 )
 
 // MIMEParser converts raw RFC822 messages into the internal email model.
@@ -161,6 +170,7 @@ func (p *MIMEParser) parse(ctx context.Context, message *Message) (*model.Parsed
 func (p *MIMEParser) parseMIMEParts(ctx context.Context, entity *gomessage.Entity, parsed *model.ParsedEmail) error {
 	acceptedParts := 0
 	acceptedSize := int64(0)
+	var textBody, htmlBody strings.Builder
 
 	err := entity.Walk(func(_ []int, part *gomessage.Entity, err error) error {
 		if err := ctx.Err(); err != nil {
@@ -172,9 +182,12 @@ func (p *MIMEParser) parseMIMEParts(ctx context.Context, entity *gomessage.Entit
 
 		contentType, _, err := part.Header.ContentType()
 		if err != nil {
-			return nil
+			contentType = cmp.Or(cleanHeaderText(firstHeaderToken(part.Header.Get("Content-Type"))), "application/octet-stream")
 		}
-		disposition, _, _ := part.Header.ContentDisposition()
+		disposition, _, err := part.Header.ContentDisposition()
+		if err != nil {
+			disposition = firstHeaderToken(part.Header.Get("Content-Disposition"))
+		}
 		if parsed.Bounce != nil {
 			switch strings.ToLower(contentType) {
 			case "message/delivery-status":
@@ -185,7 +198,8 @@ func (p *MIMEParser) parseMIMEParts(ctx context.Context, entity *gomessage.Entit
 				return nil
 			}
 		}
-		if emailPart, ok := parseEmailPart(part, contentType, disposition); ok {
+		hasBody := htmlBody.Len() > 0 || contentType == "text/plain" && textBody.Len() > 0
+		if emailPart, ok := parseEmailPart(part, contentType, disposition, hasBody); ok {
 			bufferLimit := min(p.maxAttachmentSize, max(p.maxAttachmentsTotalSize-acceptedSize, 0))
 			if acceptedParts >= p.maxAttachments {
 				bufferLimit = 0
@@ -214,35 +228,29 @@ func (p *MIMEParser) parseMIMEParts(ctx context.Context, entity *gomessage.Entit
 		if contentType != "text/plain" && contentType != "text/html" {
 			return nil
 		}
-		if contentType == "text/plain" && parsed.TextBody != "" {
-			return nil
-		}
-		if contentType == "text/html" && parsed.HTMLBody != "" {
-			return nil
-		}
 
-		body, err := io.ReadAll(io.LimitReader(part.Body, p.maxBodySize+1))
-		if err != nil {
+		// Apple Mail continues the text in a new part after each attachment.
+		target := &textBody
+		if contentType == "text/html" {
+			target = &htmlBody
+		}
+		continued := target.Len() > 0
+		if continued && int64(target.Len()) < p.maxBodySize {
+			target.WriteByte('\n')
+		}
+		limit := p.maxBodySize - int64(target.Len())
+		body, err := io.ReadAll(io.LimitReader(part.Body, limit+1))
+		if err != nil && !continued {
 			return fmt.Errorf("mime: read %s body: %w", contentType, err)
 		}
-		value := limitBody(body, p.maxBodySize)
-
-		switch contentType {
-		case "text/plain":
-			if parsed.TextBody == "" {
-				parsed.TextBody = value
-			}
-		case "text/html":
-			if parsed.HTMLBody == "" {
-				parsed.HTMLBody = value
-			}
-		}
+		target.WriteString(limitBody(body, limit))
 
 		return nil
 	})
 	if err != nil {
 		return fmt.Errorf("mime: walk parts: %w", err)
 	}
+	parsed.TextBody, parsed.HTMLBody = textBody.String(), htmlBody.String()
 
 	return nil
 }
@@ -266,9 +274,10 @@ func readPartContent(reader io.Reader, bufferLimit int64) ([]byte, int64, error)
 	return content, size, nil
 }
 
-func parseEmailPart(part *gomessage.Entity, contentType, disposition string) (model.EmailPart, bool) {
+func parseEmailPart(part *gomessage.Entity, contentType, disposition string, hasBody bool) (model.EmailPart, bool) {
 	disposition = strings.ToLower(strings.TrimSpace(disposition))
 	contentType = strings.ToLower(strings.TrimSpace(contentType))
+	name := partFileName(part.Header)
 
 	var kind model.EmailPartDisposition
 	switch {
@@ -278,12 +287,16 @@ func parseEmailPart(part *gomessage.Entity, contentType, disposition string) (mo
 		kind = model.EmailPartDispositionInline
 	case !strings.HasPrefix(contentType, "text/") && !strings.HasPrefix(contentType, "multipart/"):
 		kind = model.EmailPartDispositionAttachment
+	case contentType == "text/plain" || contentType == "text/html":
+		if name == "" || !hasBody {
+			return model.EmailPart{}, false
+		}
+		kind = model.EmailPartDispositionAttachment
+	case strings.HasPrefix(contentType, "text/") && contentType != "text/x-amp-html" && contentType != "text/watch-html":
+		kind = model.EmailPartDispositionAttachment
 	default:
 		return model.EmailPart{}, false
 	}
-
-	header := mail.AttachmentHeader{Header: part.Header}
-	name, _ := header.Filename()
 
 	return model.EmailPart{
 		Name:        cleanHeaderText(name),
@@ -291,6 +304,20 @@ func parseEmailPart(part *gomessage.Entity, contentType, disposition string) (mo
 		ContentID:   strings.Trim(cleanHeaderText(part.Header.Get("Content-ID")), "<>"),
 		Disposition: kind,
 	}, true
+}
+
+func partFileName(header gomessage.Header) string {
+	attachment := mail.AttachmentHeader{Header: header}
+	if name, _ := attachment.Filename(); name != "" {
+		return name
+	}
+	for _, field := range []string{"Content-Disposition", "Content-Type"} {
+		if match := rawFileName.FindStringSubmatch(header.Get(field)); match != nil {
+			return decodeRawText(match[1])
+		}
+	}
+
+	return ""
 }
 
 func finalizeEmailParts(parsed *model.ParsedEmail) {
@@ -495,7 +522,11 @@ func containsHeaderToken(value string, expected ...string) bool {
 func parseAddressList(header *mail.Header, field string) []model.EmailAddress {
 	addresses, err := header.AddressList(field)
 	if err != nil {
-		return nil
+		// One malformed entry must not hide the others.
+		addresses = nil
+		for _, match := range rawAddress.FindAllStringSubmatch(header.Get(field), -1) {
+			addresses = append(addresses, &mail.Address{Name: decodeRawText(match[1]), Address: match[2]})
+		}
 	}
 
 	result := make([]model.EmailAddress, 0, len(addresses))
@@ -513,6 +544,16 @@ func parseAddressList(header *mail.Header, field string) []model.EmailAddress {
 	}
 
 	return result
+}
+
+func decodeRawText(value string) string {
+	value = strings.Trim(value, "\", \t\r\n")
+	decoder := mime.WordDecoder{CharsetReader: charset.Reader}
+	if decoded, err := decoder.DecodeHeader(value); err == nil {
+		value = decoded
+	}
+
+	return strings.ToValidUTF8(value, "")
 }
 
 func cleanHeaderText(value string) string {
