@@ -131,6 +131,26 @@ func TestSyncDoesNotAdvanceWhenQuarantineWriteFails(t *testing.T) {
 	}
 }
 
+func TestSyncStartsAtTheEndForAnotherAccount(t *testing.T) {
+	next := new(recordingParsedMessageHandler)
+	scheduler := newTestScheduler(inbound.NewMIMEHandler(newTestMIMEParser(), next))
+	session := &testIMAPSession{raw: []byte("From: sender@example.org\r\n\r\nBody"), availableUIDs: []uint32{2, 3}}
+	profile := testProfile()
+	profile.Username = "other"
+
+	// The mailbox and UIDVALIDITY are the same, so only the account differs.
+	first := scheduler.sync(context.Background(), session, profile, testAssignment(), testCursor(), testLogger())
+	if first.cursor == nil || first.cursor.IMAP.LastUID != 3 || next.calls != 0 {
+		t.Fatalf("cursor = %+v, handler calls = %d, want LastUID 3 and no calls", first.cursor, next.calls)
+	}
+
+	session.availableUIDs = append(session.availableUIDs, 4)
+	scheduler.sync(context.Background(), session, profile, testAssignment(), first.cursor, testLogger())
+	if next.calls != 1 || next.message.UID != 4 || next.message.Mailbox != "other/INBOX" {
+		t.Fatalf("handler calls = %d, message = %+v", next.calls, next.message)
+	}
+}
+
 func TestAdvanceConfirmedStopsAtFirstGap(t *testing.T) {
 	confirmed := time.Date(2026, 9, 20, 12, 0, 0, 0, time.UTC)
 	cursor := model.IMAPCursor{LastUID: 1}
@@ -326,7 +346,7 @@ func newTestMIMEParser() *inbound.MIMEParser {
 }
 
 func testProfile() *model.EmailProfile {
-	return &model.EmailProfile{ID: 11, DomainID: 7, Mailbox: "INBOX"}
+	return &model.EmailProfile{ID: 11, DomainID: 7, Username: "user", Mailbox: "INBOX"}
 }
 
 func testAssignment() model.EmailProfileAssignment {
@@ -334,7 +354,7 @@ func testAssignment() model.EmailProfileAssignment {
 }
 
 func testCursor() *model.ProviderCursor {
-	return &model.ProviderCursor{IMAP: &model.IMAPCursor{Mailbox: "INBOX", UIDValidity: 10, LastUID: 1}}
+	return &model.ProviderCursor{IMAP: &model.IMAPCursor{Mailbox: "user/INBOX", UIDValidity: 10, LastUID: 1}}
 }
 
 func testLogger() *slog.Logger {
