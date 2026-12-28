@@ -32,6 +32,8 @@ func (s *Scheduler) sync(
 	if err != nil {
 		return syncResult{imapErr: err}
 	}
+	// Another account may report the same mailbox, UIDVALIDITY and UIDs.
+	mailbox.Name = profile.Username + "/" + mailbox.Name
 
 	var cursor model.IMAPCursor
 	switch {
