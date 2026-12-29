@@ -3,7 +3,7 @@
 // - protoc-gen-go-webitel v1.0.0
 // - protoc                (unknown)
 
-package email
+package emailv1
 
 // WebitelServicesInfo is the list of services defined in proto files.
 type WebitelServicesInfo map[string]WebitelServices
@@ -28,14 +28,14 @@ type HttpBinding struct {
 }
 
 var WebitelAPI = WebitelServicesInfo{
-	"EmailProfiles": WebitelServices{
+	"EmailProfileService": WebitelServices{
 		ObjClass:           "email_profile",
 		AdditionalLicenses: []string{},
 		WebitelMethods: map[string]WebitelMethod{
 			"ListEmailProfiles": WebitelMethod{
 				Access: 1,
 				Input:  "ListEmailProfilesRequest",
-				Output: "EmailProfileList",
+				Output: "ListEmailProfilesResponse",
 				HttpBindings: []*HttpBinding{
 					{
 						Path:   "/v1/email/profiles",
@@ -43,10 +43,10 @@ var WebitelAPI = WebitelServicesInfo{
 					},
 				},
 			},
-			"LocateEmailProfile": WebitelMethod{
+			"GetEmailProfile": WebitelMethod{
 				Access: 1,
-				Input:  "LocateEmailProfileRequest",
-				Output: "EmailProfile",
+				Input:  "GetEmailProfileRequest",
+				Output: "GetEmailProfileResponse",
 				HttpBindings: []*HttpBinding{
 					{
 						Path:   "/v1/email/profiles/{id}",
@@ -57,7 +57,7 @@ var WebitelAPI = WebitelServicesInfo{
 			"CreateEmailProfile": WebitelMethod{
 				Access: 0,
 				Input:  "CreateEmailProfileRequest",
-				Output: "EmailProfile",
+				Output: "CreateEmailProfileResponse",
 				HttpBindings: []*HttpBinding{
 					{
 						Path:   "/v1/email/profiles",
@@ -68,12 +68,8 @@ var WebitelAPI = WebitelServicesInfo{
 			"UpdateEmailProfile": WebitelMethod{
 				Access: 2,
 				Input:  "UpdateEmailProfileRequest",
-				Output: "EmailProfile",
+				Output: "UpdateEmailProfileResponse",
 				HttpBindings: []*HttpBinding{
-					{
-						Path:   "/v1/email/profiles/{id}",
-						Method: "PUT",
-					},
 					{
 						Path:   "/v1/email/profiles/{id}",
 						Method: "PATCH",
@@ -83,7 +79,7 @@ var WebitelAPI = WebitelServicesInfo{
 			"DeleteEmailProfile": WebitelMethod{
 				Access: 3,
 				Input:  "DeleteEmailProfileRequest",
-				Output: "EmailProfile",
+				Output: "DeleteEmailProfileResponse",
 				HttpBindings: []*HttpBinding{
 					{
 						Path:   "/v1/email/profiles/{id}",
@@ -102,10 +98,10 @@ var WebitelAPI = WebitelServicesInfo{
 					},
 				},
 			},
-			"BeginEmailProfileOAuth": WebitelMethod{
+			"StartEmailProfileOAuth": WebitelMethod{
 				Access: 2,
-				Input:  "BeginEmailProfileOAuthRequest",
-				Output: "BeginEmailProfileOAuthResponse",
+				Input:  "StartEmailProfileOAuthRequest",
+				Output: "StartEmailProfileOAuthResponse",
 				HttpBindings: []*HttpBinding{
 					{
 						Path:   "/v1/email/profiles/{id}/oauth/start",
@@ -116,7 +112,7 @@ var WebitelAPI = WebitelServicesInfo{
 			"CompleteEmailProfileOAuth": WebitelMethod{
 				Access: 2,
 				Input:  "CompleteEmailProfileOAuthRequest",
-				Output: "EmailProfile",
+				Output: "CompleteEmailProfileOAuthResponse",
 				HttpBindings: []*HttpBinding{
 					{
 						Path:   "/v1/email/profiles/{id}/oauth/callback",
@@ -127,17 +123,17 @@ var WebitelAPI = WebitelServicesInfo{
 			"DisconnectEmailProfileOAuth": WebitelMethod{
 				Access: 2,
 				Input:  "DisconnectEmailProfileOAuthRequest",
-				Output: "EmailProfile",
+				Output: "DisconnectEmailProfileOAuthResponse",
 				HttpBindings: []*HttpBinding{
 					{
-						Path:   "/v1/email/profiles/{id}/oauth",
-						Method: "DELETE",
+						Path:   "/v1/email/profiles/{id}/oauth/disconnect",
+						Method: "POST",
 					},
 				},
 			},
 		},
 	},
-	"EmailThreads": WebitelServices{
+	"EmailThreadService": WebitelServices{
 		ObjClass:           "email_thread",
 		AdditionalLicenses: []string{},
 		WebitelMethods: map[string]WebitelMethod{

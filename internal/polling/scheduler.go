@@ -11,6 +11,7 @@ import (
 
 	"github.com/webitel/webitel-emails/config"
 	servicediscovery "github.com/webitel/webitel-emails/infra/discovery"
+	"github.com/webitel/webitel-emails/infra/logging"
 	mailinfra "github.com/webitel/webitel-emails/infra/mail"
 	"github.com/webitel/webitel-emails/internal/inbound"
 	"github.com/webitel/webitel-emails/internal/model"
@@ -47,6 +48,9 @@ type Scheduler struct {
 	mu       sync.Mutex
 	running  map[int64]struct{}
 	sessions map[int64]*session
+
+	// dueFailures limits repeated ListDue failures of the loop.
+	dueFailures logging.Repeated
 
 	workers       sync.WaitGroup
 	workerCtx     context.Context
@@ -154,10 +158,15 @@ func (s *Scheduler) dispatch(ctx context.Context) {
 	due, err := s.runtime.ListDue(ctx, s.instanceID, free+busy)
 	if err != nil {
 		if ctx.Err() == nil {
-			s.log.Error("list due email profiles", "err", err)
+			if ok, suppressed := s.dueFailures.Failed(time.Now()); ok {
+				s.log.Error("list due email profiles", "err", err, "suppressed", suppressed)
+			}
 		}
 
 		return
+	}
+	if s.dueFailures.Recovered() {
+		s.log.Info("list due email profiles recovered")
 	}
 
 	for _, runtime := range due {

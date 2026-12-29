@@ -276,6 +276,28 @@ func TestPersistenceCanceledUploadDoesNotSpendAnAttempt(t *testing.T) {
 	}
 }
 
+func TestPersistenceWaitsForUnavailableStorage(t *testing.T) {
+	timeout := errors.Join(storageinfra.ErrUnavailable, storageinfra.ErrTimeout)
+	for name, tt := range map[string]struct {
+		err  error
+		want int32
+	}{
+		"unavailable": {storageinfra.ErrUnavailable, 0},
+		"timeout":     {timeout, 1},
+	} {
+		t.Run(name, func(t *testing.T) {
+			fake := newFakeStore()
+			handler := testUploadingHandler(fake, &fakeUploader{failWith: tt.err})
+			if err := handler.Handle(context.Background(), withParts(testEmail("<m1@x>", false, "raw-1", 10, 5))); err == nil {
+				t.Fatal("an unfinished email was confirmed to the cursor")
+			}
+			if got := fake.messages[0].AttachmentAttempts; got != tt.want {
+				t.Fatalf("attempts = %d, want %d", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestPersistenceRollsBackThreadWhenMessageFails(t *testing.T) {
 	fake := newFakeStore()
 	fake.messageErr = errors.New("conflict")

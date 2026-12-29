@@ -2,6 +2,7 @@ package inbound
 
 import (
 	"context"
+	stderrors "errors"
 	"fmt"
 	"log/slog"
 
@@ -86,6 +87,12 @@ func (h *PersistenceHandler) Handle(ctx context.Context, parsed *model.ParsedEma
 
 		return err
 	})
+	if stderrors.Is(err, store.ErrValueRejected) {
+		h.log.Error("inbound email refused by the database",
+			"domain_id", parsed.DomainID, "profile_id", parsed.ProfileID, "err", err)
+
+		return Permanent(model.InboundFailureMIMEParse, err)
+	}
 	if err != nil || unfinished == nil {
 		return err
 	}

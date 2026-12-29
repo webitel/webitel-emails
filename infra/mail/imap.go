@@ -19,7 +19,11 @@ import (
 	"github.com/webitel/webitel-emails/internal/model"
 )
 
-const defaultIMAPTimeout = 20 * time.Second
+const (
+	defaultIMAPTimeout = 20 * time.Second
+	// A fetch also waits for its emails to be stored, so it gets more time.
+	imapFetchTimeout = 5 * time.Minute
+)
 
 // ErrStartTLSNotSupported reports an IMAP server that does not advertise
 // STARTTLS when the profile requires it.
@@ -171,7 +175,7 @@ func startIMAPSession(imap *client.Client, connection IMAPConnection, tlsConfig 
 			return ErrStartTLSNotSupported
 		}
 		if err := imap.StartTLS(tlsConfig); err != nil {
-			return fmt.Errorf("imap: start TLS: %w", err)
+			return fmt.Errorf("imap: start TLS: %w: %w", ErrTLSFailed, err)
 		}
 	}
 
@@ -275,6 +279,9 @@ func (s *imapSession) FetchRaw(uids []uint32, handle func(*IMAPMessage)) error {
 	if len(uids) == 0 {
 		return nil
 	}
+
+	defer func(timeout time.Duration) { s.client.Timeout = timeout }(s.client.Timeout)
+	s.client.Timeout = imapFetchTimeout
 
 	ordered := slices.Clone(uids)
 	slices.Sort(ordered)
@@ -453,7 +460,7 @@ func (s *imapSession) readFetchedMessage(message *imap.Message, section *imap.Bo
 func imapAuthenticate(imapClient *client.Client, connection IMAPConnection) error {
 	if connection.AuthType != model.EmailAuthTypeOAuth2 {
 		if err := imapClient.Login(connection.Username, connection.Password); err != nil {
-			return fmt.Errorf("imap: authenticate: %w", err)
+			return fmt.Errorf("imap: authenticate: %w: %w", ErrAuthFailed, err)
 		}
 
 		return nil
@@ -467,7 +474,7 @@ func imapAuthenticate(imapClient *client.Client, connection IMAPConnection) erro
 		return ErrXOAUTH2NotSupported
 	}
 	if err := imapClient.Authenticate(newXOAUTH2IMAPClient(connection.Username, connection.AccessToken)); err != nil {
-		return fmt.Errorf("imap: authenticate: %w", err)
+		return fmt.Errorf("imap: authenticate: %w: %w", ErrAuthFailed, err)
 	}
 
 	return nil

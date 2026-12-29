@@ -5,27 +5,27 @@ import (
 
 	kiterrors "github.com/webitel/webitel-go-kit/pkg/errors"
 
-	emailpb "github.com/webitel/webitel-emails/api/email"
+	emailpb "github.com/webitel/webitel-emails/api/email/v1"
 	"github.com/webitel/webitel-emails/internal/auth"
 	"github.com/webitel/webitel-emails/internal/service"
 )
 
-// EmailThreadsServer exposes manual contact decisions for Email Threads.
-type EmailThreadsServer struct {
-	emailpb.UnimplementedEmailThreadsServer
+// EmailThreadServer exposes manual contact decisions for Email Threads.
+type EmailThreadServer struct {
+	emailpb.UnimplementedEmailThreadServiceServer
 
 	service *service.EmailThreadService
 }
 
-var _ emailpb.EmailThreadsServer = (*EmailThreadsServer)(nil)
+var _ emailpb.EmailThreadServiceServer = (*EmailThreadServer)(nil)
 
-// NewEmailThreadsServer creates the Email Thread gRPC handler.
-func NewEmailThreadsServer(threadService *service.EmailThreadService) *EmailThreadsServer {
-	return &EmailThreadsServer{service: threadService}
+// NewEmailThreadServer creates the Email Thread gRPC handler.
+func NewEmailThreadServer(threadService *service.EmailThreadService) *EmailThreadServer {
+	return &EmailThreadServer{service: threadService}
 }
 
 // BindEmailThreadContact links a Thread to an existing Contact of the caller's domain.
-func (s *EmailThreadsServer) BindEmailThreadContact(
+func (s *EmailThreadServer) BindEmailThreadContact(
 	ctx context.Context,
 	req *emailpb.BindEmailThreadContactRequest,
 ) (*emailpb.BindEmailThreadContactResponse, error) {
@@ -47,7 +47,7 @@ func (s *EmailThreadsServer) BindEmailThreadContact(
 }
 
 // UnbindEmailThreadContact removes the Contact selected for a Thread.
-func (s *EmailThreadsServer) UnbindEmailThreadContact(
+func (s *EmailThreadServer) UnbindEmailThreadContact(
 	ctx context.Context,
 	req *emailpb.UnbindEmailThreadContactRequest,
 ) (*emailpb.UnbindEmailThreadContactResponse, error) {

@@ -2,12 +2,15 @@ package postgres
 
 import (
 	stderrors "errors"
+	"fmt"
 
 	"github.com/jackc/pgx/v5"
 	kiterrors "github.com/webitel/webitel-go-kit/pkg/errors"
 	"google.golang.org/grpc/codes"
 
 	"github.com/jackc/pgx/v5/pgconn"
+
+	"github.com/webitel/webitel-emails/internal/store"
 )
 
 // PostgreSQL SQLSTATEs the stores translate into stable errors.
@@ -16,6 +19,11 @@ const (
 	uniqueViolation     = "23505"
 	checkViolation      = "23514"
 	notNullViolation    = "23502"
+
+	stringTooLong         = "22001"
+	invalidCharacter      = "22021"
+	untranslatableUnicode = "22P05"
+	programLimitExceeded  = "54000" // an index entry too large
 )
 
 // ParseError maps a database error to a coded store error. Callers branch on
@@ -67,6 +75,12 @@ func ParseError(err error) error {
 				kiterrors.WithID("store.pg.not_null"),
 				kiterrors.WithCause(err),
 				kiterrors.WithValue("column", pgErr.TableName+"."+pgErr.ColumnName),
+			)
+		case stringTooLong, invalidCharacter, untranslatableUnicode, programLimitExceeded:
+			return kiterrors.Internal(
+				"value cannot be stored: SQLSTATE "+pgErr.Code,
+				kiterrors.WithID("store.pg.value_rejected"),
+				kiterrors.WithCause(fmt.Errorf("%w: %w", store.ErrValueRejected, err)),
 			)
 		}
 	}
