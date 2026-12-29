@@ -17,6 +17,7 @@ var emailProfileLeaves = map[string]emailProfileField{
 	"sender_name":             func(d, s *model.EmailProfile) { d.SenderName = s.SenderName },
 	"reply_to":                func(d, s *model.EmailProfile) { d.ReplyTo = s.ReplyTo },
 	"signature":               func(d, s *model.EmailProfile) { d.Signature = s.Signature },
+	"allow_send":              func(d, s *model.EmailProfile) { d.AllowSend = s.AllowSend },
 	"schema.id":               func(d, s *model.EmailProfile) { d.FlowID = s.FlowID },
 	"imap.host":               func(d, s *model.EmailProfile) { d.IMAPHost = s.IMAPHost },
 	"imap.port":               func(d, s *model.EmailProfile) { d.IMAPPort = s.IMAPPort },

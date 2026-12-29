@@ -226,6 +226,8 @@ type EmailProfile struct {
 	UpdatedAt int64 `protobuf:"varint,32,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	// Output only. User who last updated the profile.
 	UpdatedBy *email.Lookup `protobuf:"bytes,33,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
+	// New emails may be sent from this profile. Defaults to false.
+	AllowSend bool `protobuf:"varint,34,opt,name=allow_send,json=allowSend,proto3" json:"allow_send,omitempty"`
 	// Required. Incoming mail server.
 	Imap *EmailProfile_ImapServer `protobuf:"bytes,39,opt,name=imap,proto3" json:"imap,omitempty"`
 	// Required. Outgoing mail server.
@@ -364,6 +366,13 @@ func (x *EmailProfile) GetUpdatedBy() *email.Lookup {
 		return x.UpdatedBy
 	}
 	return nil
+}
+
+func (x *EmailProfile) GetAllowSend() bool {
+	if x != nil {
+		return x.AllowSend
+	}
+	return false
 }
 
 func (x *EmailProfile) GetImap() *EmailProfile_ImapServer {
@@ -1843,7 +1852,7 @@ var File_v1_email_profile_proto protoreflect.FileDescriptor
 
 const file_v1_email_profile_proto_rawDesc = "" +
 	"\n" +
-	"\x16v1/email_profile.proto\x12\x10webitel.email.v1\x1a\x1bbuf/validate/validate.proto\x1a\rgeneral.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a google/protobuf/field_mask.proto\x1a\x1aproto/webitel/option.proto\"\xc9\x0f\n" +
+	"\x16v1/email_profile.proto\x12\x10webitel.email.v1\x1a\x1bbuf/validate/validate.proto\x1a\rgeneral.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a google/protobuf/field_mask.proto\x1a\x1aproto/webitel/option.proto\"\xe8\x0f\n" +
 	"\fEmailProfile\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1b\n" +
 	"\tdomain_id\x18\x02 \x01(\x03R\bdomainId\x12\x12\n" +
@@ -1863,7 +1872,9 @@ const file_v1_email_profile_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18  \x01(\x03R\tupdatedAt\x12.\n" +
 	"\n" +
-	"updated_by\x18! \x01(\v2\x0f.general.LookupR\tupdatedBy\x12=\n" +
+	"updated_by\x18! \x01(\v2\x0f.general.LookupR\tupdatedBy\x12\x1d\n" +
+	"\n" +
+	"allow_send\x18\" \x01(\bR\tallowSend\x12=\n" +
 	"\x04imap\x18' \x01(\v2).webitel.email.v1.EmailProfile.ImapServerR\x04imap\x12=\n" +
 	"\x04smtp\x18( \x01(\v2).webitel.email.v1.EmailProfile.SmtpServerR\x04smtp\x127\n" +
 	"\x04auth\x18) \x01(\v2#.webitel.email.v1.EmailProfile.AuthR\x04auth\x12I\n" +

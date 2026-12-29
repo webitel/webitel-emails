@@ -17,6 +17,12 @@ func basicProfile() *model.EmailProfile {
 	}
 }
 
+func allowSendProfile() *model.EmailProfile {
+	p := basicProfile()
+	p.AllowSend = true
+	return p
+}
+
 func oauthProfile() *model.EmailProfile {
 	p := basicProfile()
 	p.AuthType, p.OAuthProvider, p.OAuthClientID = model.EmailAuthTypeOAuth2, model.EmailOAuthProviderGoogle, "client"
@@ -70,6 +76,10 @@ func TestApplyEmailProfileMask(t *testing.T) {
 			func(p *model.EmailProfile, s emailProfilePatch) bool { return p.Username == "old" && s.empty }},
 		"lookup subfields ignored": {basicProfile(), &model.EmailProfile{}, []string{"created_by.id", "updated_by.name"}, "",
 			func(_ *model.EmailProfile, s emailProfilePatch) bool { return s.empty }},
+		"allow_send kept by other paths": {allowSendProfile(), &model.EmailProfile{Name: "New"}, []string{"name"}, "",
+			func(p *model.EmailProfile, _ emailProfilePatch) bool { return p.AllowSend && p.Name == "New" }},
+		"allow_send by its path": {allowSendProfile(), &model.EmailProfile{}, []string{"allow_send"}, "",
+			func(p *model.EmailProfile, _ emailProfilePatch) bool { return !p.AllowSend }},
 		"unknown": {basicProfile(), &model.EmailProfile{}, []string{"imap_host"}, "email.profile.update_mask_invalid", nil},
 	}
 	for name, c := range cases {
