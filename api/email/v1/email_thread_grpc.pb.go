@@ -31,6 +31,8 @@ const (
 	EmailThreadService_CreateEmailThread_FullMethodName        = "/webitel.email.v1.EmailThreadService/CreateEmailThread"
 	EmailThreadService_ListEmailSenderProfiles_FullMethodName  = "/webitel.email.v1.EmailThreadService/ListEmailSenderProfiles"
 	EmailThreadService_UploadEmailAttachment_FullMethodName    = "/webitel.email.v1.EmailThreadService/UploadEmailAttachment"
+	EmailThreadService_RetryEmailDelivery_FullMethodName       = "/webitel.email.v1.EmailThreadService/RetryEmailDelivery"
+	EmailThreadService_CancelEmailDelivery_FullMethodName      = "/webitel.email.v1.EmailThreadService/CancelEmailDelivery"
 )
 
 // EmailThreadServiceClient is the client API for EmailThreadService service.
@@ -81,6 +83,14 @@ type EmailThreadServiceClient interface {
 	// email.outbound.disabled, email.attachment.invalid, email.attachment.too_large,
 	// email.attachment.rejected, email.attachment.upload_busy, email.storage.unavailable.
 	UploadEmailAttachment(ctx context.Context, in *UploadEmailAttachmentRequest, opts ...grpc.CallOption) (*UploadEmailAttachmentResponse, error)
+	// Starts a new series for the same Message-ID. Requires the author, reply
+	// rights, and read/update access. See webitel-emails/README.md for stable
+	// error IDs.
+	RetryEmailDelivery(ctx context.Context, in *RetryEmailDeliveryRequest, opts ...grpc.CallOption) (*RetryEmailDeliveryResponse, error)
+	// Permanently stops delivery before possible SMTP acceptance. Requires the
+	// author, visibility and read/update access. See webitel-emails/README.md for
+	// error IDs.
+	CancelEmailDelivery(ctx context.Context, in *CancelEmailDeliveryRequest, opts ...grpc.CallOption) (*CancelEmailDeliveryResponse, error)
 }
 
 type emailThreadServiceClient struct {
@@ -211,6 +221,26 @@ func (c *emailThreadServiceClient) UploadEmailAttachment(ctx context.Context, in
 	return out, nil
 }
 
+func (c *emailThreadServiceClient) RetryEmailDelivery(ctx context.Context, in *RetryEmailDeliveryRequest, opts ...grpc.CallOption) (*RetryEmailDeliveryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RetryEmailDeliveryResponse)
+	err := c.cc.Invoke(ctx, EmailThreadService_RetryEmailDelivery_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *emailThreadServiceClient) CancelEmailDelivery(ctx context.Context, in *CancelEmailDeliveryRequest, opts ...grpc.CallOption) (*CancelEmailDeliveryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CancelEmailDeliveryResponse)
+	err := c.cc.Invoke(ctx, EmailThreadService_CancelEmailDelivery_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // EmailThreadServiceServer is the server API for EmailThreadService service.
 // All implementations must embed UnimplementedEmailThreadServiceServer
 // for forward compatibility.
@@ -259,6 +289,14 @@ type EmailThreadServiceServer interface {
 	// email.outbound.disabled, email.attachment.invalid, email.attachment.too_large,
 	// email.attachment.rejected, email.attachment.upload_busy, email.storage.unavailable.
 	UploadEmailAttachment(context.Context, *UploadEmailAttachmentRequest) (*UploadEmailAttachmentResponse, error)
+	// Starts a new series for the same Message-ID. Requires the author, reply
+	// rights, and read/update access. See webitel-emails/README.md for stable
+	// error IDs.
+	RetryEmailDelivery(context.Context, *RetryEmailDeliveryRequest) (*RetryEmailDeliveryResponse, error)
+	// Permanently stops delivery before possible SMTP acceptance. Requires the
+	// author, visibility and read/update access. See webitel-emails/README.md for
+	// error IDs.
+	CancelEmailDelivery(context.Context, *CancelEmailDeliveryRequest) (*CancelEmailDeliveryResponse, error)
 	mustEmbedUnimplementedEmailThreadServiceServer()
 }
 
@@ -304,6 +342,12 @@ func (UnimplementedEmailThreadServiceServer) ListEmailSenderProfiles(context.Con
 }
 func (UnimplementedEmailThreadServiceServer) UploadEmailAttachment(context.Context, *UploadEmailAttachmentRequest) (*UploadEmailAttachmentResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UploadEmailAttachment not implemented")
+}
+func (UnimplementedEmailThreadServiceServer) RetryEmailDelivery(context.Context, *RetryEmailDeliveryRequest) (*RetryEmailDeliveryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RetryEmailDelivery not implemented")
+}
+func (UnimplementedEmailThreadServiceServer) CancelEmailDelivery(context.Context, *CancelEmailDeliveryRequest) (*CancelEmailDeliveryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CancelEmailDelivery not implemented")
 }
 func (UnimplementedEmailThreadServiceServer) mustEmbedUnimplementedEmailThreadServiceServer() {}
 func (UnimplementedEmailThreadServiceServer) testEmbeddedByValue()                            {}
@@ -542,6 +586,42 @@ func _EmailThreadService_UploadEmailAttachment_Handler(srv interface{}, ctx cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _EmailThreadService_RetryEmailDelivery_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RetryEmailDeliveryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EmailThreadServiceServer).RetryEmailDelivery(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EmailThreadService_RetryEmailDelivery_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EmailThreadServiceServer).RetryEmailDelivery(ctx, req.(*RetryEmailDeliveryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _EmailThreadService_CancelEmailDelivery_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CancelEmailDeliveryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EmailThreadServiceServer).CancelEmailDelivery(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EmailThreadService_CancelEmailDelivery_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EmailThreadServiceServer).CancelEmailDelivery(ctx, req.(*CancelEmailDeliveryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // EmailThreadService_ServiceDesc is the grpc.ServiceDesc for EmailThreadService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -596,6 +676,14 @@ var EmailThreadService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UploadEmailAttachment",
 			Handler:    _EmailThreadService_UploadEmailAttachment_Handler,
+		},
+		{
+			MethodName: "RetryEmailDelivery",
+			Handler:    _EmailThreadService_RetryEmailDelivery_Handler,
+		},
+		{
+			MethodName: "CancelEmailDelivery",
+			Handler:    _EmailThreadService_CancelEmailDelivery_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

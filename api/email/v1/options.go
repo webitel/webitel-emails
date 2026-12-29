@@ -269,6 +269,28 @@ var WebitelAPI = WebitelServicesInfo{
 					},
 				},
 			},
+			"RetryEmailDelivery": WebitelMethod{
+				Access: 2,
+				Input:  "RetryEmailDeliveryRequest",
+				Output: "RetryEmailDeliveryResponse",
+				HttpBindings: []*HttpBinding{
+					{
+						Path:   "/v1/email/threads/{thread_id}/messages/{message_id}/retry",
+						Method: "POST",
+					},
+				},
+			},
+			"CancelEmailDelivery": WebitelMethod{
+				Access: 2,
+				Input:  "CancelEmailDeliveryRequest",
+				Output: "CancelEmailDeliveryResponse",
+				HttpBindings: []*HttpBinding{
+					{
+						Path:   "/v1/email/threads/{thread_id}/messages/{message_id}/cancel",
+						Method: "POST",
+					},
+				},
+			},
 		},
 	},
 }
