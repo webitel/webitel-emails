@@ -159,6 +159,61 @@ var WebitelAPI = WebitelServicesInfo{
 					},
 				},
 			},
+			"ListEmailThreads": WebitelMethod{
+				Access: 1,
+				Input:  "ListEmailThreadsRequest",
+				Output: "ListEmailThreadsResponse",
+				HttpBindings: []*HttpBinding{
+					{
+						Path:   "/v1/email/threads",
+						Method: "GET",
+					},
+				},
+			},
+			"GetEmailThread": WebitelMethod{
+				Access: 1,
+				Input:  "GetEmailThreadRequest",
+				Output: "GetEmailThreadResponse",
+				HttpBindings: []*HttpBinding{
+					{
+						Path:   "/v1/email/threads/{thread_id}",
+						Method: "GET",
+					},
+				},
+			},
+			"ListEmailThreadMessages": WebitelMethod{
+				Access: 1,
+				Input:  "ListEmailThreadMessagesRequest",
+				Output: "ListEmailThreadMessagesResponse",
+				HttpBindings: []*HttpBinding{
+					{
+						Path:   "/v1/email/threads/{thread_id}/messages",
+						Method: "GET",
+					},
+				},
+			},
+			"GetEmailThreadMessage": WebitelMethod{
+				Access: 1,
+				Input:  "GetEmailThreadMessageRequest",
+				Output: "GetEmailThreadMessageResponse",
+				HttpBindings: []*HttpBinding{
+					{
+						Path:   "/v1/email/threads/{thread_id}/messages/{message_id}",
+						Method: "GET",
+					},
+				},
+			},
+			"GetEmailAttachmentLink": WebitelMethod{
+				Access: 1,
+				Input:  "GetEmailAttachmentLinkRequest",
+				Output: "GetEmailAttachmentLinkResponse",
+				HttpBindings: []*HttpBinding{
+					{
+						Path:   "/v1/email/threads/{thread_id}/messages/{message_id}/attachments/{attachment_id}/link",
+						Method: "GET",
+					},
+				},
+			},
 		},
 	},
 }

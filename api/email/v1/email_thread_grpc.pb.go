@@ -21,6 +21,11 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	EmailThreadService_BindEmailThreadContact_FullMethodName   = "/webitel.email.v1.EmailThreadService/BindEmailThreadContact"
 	EmailThreadService_UnbindEmailThreadContact_FullMethodName = "/webitel.email.v1.EmailThreadService/UnbindEmailThreadContact"
+	EmailThreadService_ListEmailThreads_FullMethodName         = "/webitel.email.v1.EmailThreadService/ListEmailThreads"
+	EmailThreadService_GetEmailThread_FullMethodName           = "/webitel.email.v1.EmailThreadService/GetEmailThread"
+	EmailThreadService_ListEmailThreadMessages_FullMethodName  = "/webitel.email.v1.EmailThreadService/ListEmailThreadMessages"
+	EmailThreadService_GetEmailThreadMessage_FullMethodName    = "/webitel.email.v1.EmailThreadService/GetEmailThreadMessage"
+	EmailThreadService_GetEmailAttachmentLink_FullMethodName   = "/webitel.email.v1.EmailThreadService/GetEmailAttachmentLink"
 )
 
 // EmailThreadServiceClient is the client API for EmailThreadService service.
@@ -36,6 +41,20 @@ type EmailThreadServiceClient interface {
 	// Removes the contact of a conversation and keeps it that way: automatic
 	// resolution never writes over an unlinked conversation.
 	UnbindEmailThreadContact(ctx context.Context, in *UnbindEmailThreadContactRequest, opts ...grpc.CallOption) (*UnbindEmailThreadContactResponse, error)
+	// Returns the conversations the caller handles now or took into work earlier.
+	// Nothing else in the domain is listed.
+	ListEmailThreads(ctx context.Context, in *ListEmailThreadsRequest, opts ...grpc.CallOption) (*ListEmailThreadsResponse, error)
+	// Returns one conversation visible to the caller, without its messages. Any
+	// other conversation is reported as not found.
+	GetEmailThread(ctx context.Context, in *GetEmailThreadRequest, opts ...grpc.CallOption) (*GetEmailThreadResponse, error)
+	// Returns the complete emails of a visible conversation; the HTML body is
+	// always sanitized.
+	ListEmailThreadMessages(ctx context.Context, in *ListEmailThreadMessagesRequest, opts ...grpc.CallOption) (*ListEmailThreadMessagesResponse, error)
+	// Returns one complete email of a visible conversation.
+	GetEmailThreadMessage(ctx context.Context, in *GetEmailThreadMessageRequest, opts ...grpc.CallOption) (*GetEmailThreadMessageResponse, error)
+	// Returns a short-lived download link to a stored attachment of a visible
+	// email.
+	GetEmailAttachmentLink(ctx context.Context, in *GetEmailAttachmentLinkRequest, opts ...grpc.CallOption) (*GetEmailAttachmentLinkResponse, error)
 }
 
 type emailThreadServiceClient struct {
@@ -66,6 +85,56 @@ func (c *emailThreadServiceClient) UnbindEmailThreadContact(ctx context.Context,
 	return out, nil
 }
 
+func (c *emailThreadServiceClient) ListEmailThreads(ctx context.Context, in *ListEmailThreadsRequest, opts ...grpc.CallOption) (*ListEmailThreadsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListEmailThreadsResponse)
+	err := c.cc.Invoke(ctx, EmailThreadService_ListEmailThreads_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *emailThreadServiceClient) GetEmailThread(ctx context.Context, in *GetEmailThreadRequest, opts ...grpc.CallOption) (*GetEmailThreadResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetEmailThreadResponse)
+	err := c.cc.Invoke(ctx, EmailThreadService_GetEmailThread_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *emailThreadServiceClient) ListEmailThreadMessages(ctx context.Context, in *ListEmailThreadMessagesRequest, opts ...grpc.CallOption) (*ListEmailThreadMessagesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListEmailThreadMessagesResponse)
+	err := c.cc.Invoke(ctx, EmailThreadService_ListEmailThreadMessages_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *emailThreadServiceClient) GetEmailThreadMessage(ctx context.Context, in *GetEmailThreadMessageRequest, opts ...grpc.CallOption) (*GetEmailThreadMessageResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetEmailThreadMessageResponse)
+	err := c.cc.Invoke(ctx, EmailThreadService_GetEmailThreadMessage_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *emailThreadServiceClient) GetEmailAttachmentLink(ctx context.Context, in *GetEmailAttachmentLinkRequest, opts ...grpc.CallOption) (*GetEmailAttachmentLinkResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetEmailAttachmentLinkResponse)
+	err := c.cc.Invoke(ctx, EmailThreadService_GetEmailAttachmentLink_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // EmailThreadServiceServer is the server API for EmailThreadService service.
 // All implementations must embed UnimplementedEmailThreadServiceServer
 // for forward compatibility.
@@ -79,6 +148,20 @@ type EmailThreadServiceServer interface {
 	// Removes the contact of a conversation and keeps it that way: automatic
 	// resolution never writes over an unlinked conversation.
 	UnbindEmailThreadContact(context.Context, *UnbindEmailThreadContactRequest) (*UnbindEmailThreadContactResponse, error)
+	// Returns the conversations the caller handles now or took into work earlier.
+	// Nothing else in the domain is listed.
+	ListEmailThreads(context.Context, *ListEmailThreadsRequest) (*ListEmailThreadsResponse, error)
+	// Returns one conversation visible to the caller, without its messages. Any
+	// other conversation is reported as not found.
+	GetEmailThread(context.Context, *GetEmailThreadRequest) (*GetEmailThreadResponse, error)
+	// Returns the complete emails of a visible conversation; the HTML body is
+	// always sanitized.
+	ListEmailThreadMessages(context.Context, *ListEmailThreadMessagesRequest) (*ListEmailThreadMessagesResponse, error)
+	// Returns one complete email of a visible conversation.
+	GetEmailThreadMessage(context.Context, *GetEmailThreadMessageRequest) (*GetEmailThreadMessageResponse, error)
+	// Returns a short-lived download link to a stored attachment of a visible
+	// email.
+	GetEmailAttachmentLink(context.Context, *GetEmailAttachmentLinkRequest) (*GetEmailAttachmentLinkResponse, error)
 	mustEmbedUnimplementedEmailThreadServiceServer()
 }
 
@@ -94,6 +177,21 @@ func (UnimplementedEmailThreadServiceServer) BindEmailThreadContact(context.Cont
 }
 func (UnimplementedEmailThreadServiceServer) UnbindEmailThreadContact(context.Context, *UnbindEmailThreadContactRequest) (*UnbindEmailThreadContactResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UnbindEmailThreadContact not implemented")
+}
+func (UnimplementedEmailThreadServiceServer) ListEmailThreads(context.Context, *ListEmailThreadsRequest) (*ListEmailThreadsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListEmailThreads not implemented")
+}
+func (UnimplementedEmailThreadServiceServer) GetEmailThread(context.Context, *GetEmailThreadRequest) (*GetEmailThreadResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetEmailThread not implemented")
+}
+func (UnimplementedEmailThreadServiceServer) ListEmailThreadMessages(context.Context, *ListEmailThreadMessagesRequest) (*ListEmailThreadMessagesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListEmailThreadMessages not implemented")
+}
+func (UnimplementedEmailThreadServiceServer) GetEmailThreadMessage(context.Context, *GetEmailThreadMessageRequest) (*GetEmailThreadMessageResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetEmailThreadMessage not implemented")
+}
+func (UnimplementedEmailThreadServiceServer) GetEmailAttachmentLink(context.Context, *GetEmailAttachmentLinkRequest) (*GetEmailAttachmentLinkResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetEmailAttachmentLink not implemented")
 }
 func (UnimplementedEmailThreadServiceServer) mustEmbedUnimplementedEmailThreadServiceServer() {}
 func (UnimplementedEmailThreadServiceServer) testEmbeddedByValue()                            {}
@@ -152,6 +250,96 @@ func _EmailThreadService_UnbindEmailThreadContact_Handler(srv interface{}, ctx c
 	return interceptor(ctx, in, info, handler)
 }
 
+func _EmailThreadService_ListEmailThreads_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListEmailThreadsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EmailThreadServiceServer).ListEmailThreads(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EmailThreadService_ListEmailThreads_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EmailThreadServiceServer).ListEmailThreads(ctx, req.(*ListEmailThreadsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _EmailThreadService_GetEmailThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetEmailThreadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EmailThreadServiceServer).GetEmailThread(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EmailThreadService_GetEmailThread_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EmailThreadServiceServer).GetEmailThread(ctx, req.(*GetEmailThreadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _EmailThreadService_ListEmailThreadMessages_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListEmailThreadMessagesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EmailThreadServiceServer).ListEmailThreadMessages(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EmailThreadService_ListEmailThreadMessages_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EmailThreadServiceServer).ListEmailThreadMessages(ctx, req.(*ListEmailThreadMessagesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _EmailThreadService_GetEmailThreadMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetEmailThreadMessageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EmailThreadServiceServer).GetEmailThreadMessage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EmailThreadService_GetEmailThreadMessage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EmailThreadServiceServer).GetEmailThreadMessage(ctx, req.(*GetEmailThreadMessageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _EmailThreadService_GetEmailAttachmentLink_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetEmailAttachmentLinkRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EmailThreadServiceServer).GetEmailAttachmentLink(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EmailThreadService_GetEmailAttachmentLink_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EmailThreadServiceServer).GetEmailAttachmentLink(ctx, req.(*GetEmailAttachmentLinkRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // EmailThreadService_ServiceDesc is the grpc.ServiceDesc for EmailThreadService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -166,6 +354,26 @@ var EmailThreadService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UnbindEmailThreadContact",
 			Handler:    _EmailThreadService_UnbindEmailThreadContact_Handler,
+		},
+		{
+			MethodName: "ListEmailThreads",
+			Handler:    _EmailThreadService_ListEmailThreads_Handler,
+		},
+		{
+			MethodName: "GetEmailThread",
+			Handler:    _EmailThreadService_GetEmailThread_Handler,
+		},
+		{
+			MethodName: "ListEmailThreadMessages",
+			Handler:    _EmailThreadService_ListEmailThreadMessages_Handler,
+		},
+		{
+			MethodName: "GetEmailThreadMessage",
+			Handler:    _EmailThreadService_GetEmailThreadMessage_Handler,
+		},
+		{
+			MethodName: "GetEmailAttachmentLink",
+			Handler:    _EmailThreadService_GetEmailAttachmentLink_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
